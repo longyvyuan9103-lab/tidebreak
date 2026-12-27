@@ -1,0 +1,3517 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>潮汐前线 · 前线行动</title>
+<style>
+*{box-sizing:border-box;user-select:none}
+html,body{margin:0;background:#102539;color:#fff;overflow:hidden;height:100%;font-family:"Microsoft YaHei",system-ui,sans-serif}
+canvas,#menu,#help,#unsupported{position:fixed;inset:0;width:100%;height:100%}
+canvas{display:block}#hud{pointer-events:none}
+button{font:inherit;cursor:pointer;color:inherit;outline-offset:5px;border:0;transition:.16s;display:flex;align-items:center;justify-content:center}
+button:active{transform:translateY(2px)}button svg{width:1.25em;height:1.25em}
+[hidden]{display:none!important}
+#menu{background:linear-gradient(90deg,rgba(5,22,40,.87),rgba(4,24,43,.55) 22%,rgba(4,24,43,.08) 52%,transparent 74%),linear-gradient(0deg,rgba(5,19,32,.37),transparent 19%);--u:min(1vw,1.85vh)}
+#main{position:absolute;left:6.8%;top:49%;transform:translateY(-50%)}
+.brand{display:flex;align-items:center;font:900 italic calc(1.52 * var(--u)) Arial;letter-spacing:.27em;gap:.73em}
+.brand svg{width:2.4em;color:#ffbf39}
+h1{margin:.16em 0 .18em -.04em;font-size:calc(var(--u)*7.8);letter-spacing:-.045em;font-weight:1000;line-height:1.21;transform:skewX(-11deg);-webkit-text-stroke:.027em;filter:drop-shadow(0 .05em .02em #0a273940);white-space:nowrap}
+h1 i{display:inline-block;vertical-align:.01em;width:.095em;height:.79em;background:#ffb323;margin-left:.16em;transform:skewX(-10deg)}
+h1 i+i{margin-left:.045em;width:.045em}
+.mode,.actions,.tools,.tip{display:flex;align-items:center}
+.mode{font-size:calc(1.42 * var(--u));font-weight:700;gap:.6em;letter-spacing:.06em}
+.mode svg{color:#ffc24b;width:1.1em;height:1.1em}.mode b{font:900 italic 1.18em Arial}
+.mode em{height:.82em;width:2px;background:#fffa;margin:0 .36em;transform:skew(-15deg)}
+#desc{margin:1.08em 0 0;color:#e8f6ff;font-size:max(12px,calc(var(--u)*1.09));letter-spacing:.035em;text-shadow:0 1px 3px #092135}
+.actions{gap:calc(var(--u)*1.18);margin-top:calc(var(--u)*3.25)}
+.actions button{height:calc(var(--u)*4.65);font-weight:900;min-height:36px;gap:.6em}
+#play{background:linear-gradient(112deg,#ffd25a,#ffb119);color:#192536;clip-path:polygon(0 0,100% 0,100% 75%,94% 100%,0 100%);width:calc(var(--u)*17.3);font-size:calc(var(--u)*1.72);justify-content:space-between;padding:0 1.15em;letter-spacing:.08em;-webkit-text-stroke:.02em}
+#play:hover{background:#ffde80;filter:brightness(1.05)}
+#play svg{height:1em;width:1.2em}
+#guide,.tools button,#return{background:#10233799;border:1px solid #ebfaff80;backdrop-filter:blur(7px);border-radius:3px}
+#guide{padding:0 1.18em;font-size:calc(var(--u)*1.2)}
+#guide:hover,.tools button:hover,#return:hover{background:#29435de8;border-color:white}
+.tools{position:absolute;right:3.2%;top:4.6%;gap:.75em}
+.tools button{width:2.65em;height:2.65em;font-size:max(14px,calc(1.21 * var(--u)))}
+#help,#unsupported{background:#051527ba;backdrop-filter:blur(12px);display:grid;place-items:center;z-index:4}
+.box{width:min(84vw,760px);background:#11283bf5;border-top:4px solid #ffbe34;box-shadow:0 20px 70px #0006;padding:clamp(16px,4vh,42px);font-size:clamp(12px,1.9vh,18px);max-height:92vh;overflow:auto}
+h2{margin:0 0 .45em;font-size:1.9em;font-style:italic}
+.keys{display:grid;grid-template-columns:1fr 1fr;column-gap:6%;margin:1.4em 0}
+.keys div{display:flex;align-items:center;justify-content:space-between;gap:.3em;padding:.55em 0;border-bottom:1px solid #ffffff19;color:#c2d6e7}
+kbd{font:700 .92em Arial,"Microsoft YaHei";color:white;border:1px solid #fff7;background:#fff1;padding:.3em .55em;border-radius:.32em}
+.box p{line-height:1.7;color:#bbcfe2}
+#return{padding:.64em 2em;margin-left:auto}
+#stats{margin-top:1.55em;display:flex;gap:2em;font-size:calc(var(--u)*1.3);font-weight:700}
+@media(max-aspect-ratio: 6/5){#menu{--u:1.5vw}#main{left:6%}}
+#mixer{position:fixed;inset:0;display:grid;place-items:center;background:#03172db8;backdrop-filter:blur(10px);z-index:6}
+#mixer .box{max-width:630px;background:linear-gradient(145deg,#19344a,#0b2033);border-radius:4px}
+.mixrow{display:grid;grid-template-columns:6em 1fr 3.25em;align-items:center;gap:1em;margin:1.42em 0}
+.mixrow output{text-align:right;color:#ffca4a;font-family:Arial;font-weight:bold}
+.mixrow input{width:100%;accent-color:#ffbe34;cursor:pointer}
+.preview{display:flex;gap:.55em;align-items:center;margin-top:1.7em;border-top:1px solid #ffffff30;padding-top:1.3em;flex-wrap:wrap}
+.preview button{background:#26465c;padding:.6em .92em;border:1px solid #c6ebff38;border-radius:3px;font-weight:bold}
+.preview button:hover{background:#3a617c}
+.preview #mixclose{margin-left:auto;background:#ffc04a;color:#0a2034}
+.preview #mixclose:hover{background:#ffdc77}
+#mixnote{font-size:.87em;margin-bottom:1.9em}
+#armOpen{background:linear-gradient(115deg,#15283bdd,#20384ec7);border:1px solid #e8faff80;color:#faf9f4;padding:0 1.15em;font-size:calc(var(--u)*1.24);border-radius:3px}
+#armOpen:hover{background:#385773}
+#armOpen span{display:grid;gap:.13em;line-height:1.1;text-align:left}
+#armOpen small{color:#ffc758;font:bold .7em Arial;letter-spacing:.09em}
+#armOpen svg{width:2.15em;height:1.45em}
+#armory{--a:#ffc14a;--b:#a9bec8;--line:#b9d9ed29;--dim:#142531ea;position:absolute;inset:0;z-index:2;display:grid;grid-template-rows:10% 50% 9% 11% 14% 6%;padding:0 3.35%;font-size:clamp(11px,min(1.18vw,2.07vh),21px);background:linear-gradient(90deg,#060f1799,transparent 28%,transparent 72%,#060f1755),radial-gradient(ellipse at 48% 34%,#9fc8e11f,transparent 56%);color:#f1f6f8}
+#armory *{min-height:0;min-width:0}
+#armory button{background:#142632d9;border:1px solid var(--line);border-radius:2px;font-size:1em;color:inherit;transition:background .11s}
+#armory button:hover{background:#274252;border-color:#8daabd}
+#armory button.selected{border-color:var(--a);background:linear-gradient(115deg,#5b4726c9,#2c322de6);box-shadow:inset 3px 0 var(--a)}
+#armory .heading,#armory .caption,#armory .bottom,#armory section{display:flex;align-items:center;justify-content:space-between}
+#armory .heading{border-bottom:1px solid var(--line)}
+#armory .heading h2{margin:0;font-size:1.89em;display:flex;align-items:center;gap:.7em;letter-spacing:.04em}
+#armory .heading h2:before{content:'';width:.28em;height:1.04em;background:var(--a);transform:skewX(-15deg)}
+#armory .heading h2 small{font:900 italic .47em Arial;letter-spacing:.24em;color:var(--b)}
+#armory .heading button{font-size:.9em;height:64%;padding:0 1.65em;font-weight:700}
+#armory .heading #kitApply{margin-left:1em;color:#111e26;background:var(--a);border-color:var(--a);font-weight:900}
+#armory .heading #kitApply:hover{background:#ffd16b}
+#armory .spacer{flex:1}
+#armory .row{display:grid;grid-template-columns:17% auto 19%;padding-top:1.6vh}
+#platforms{display:grid;grid-template-rows:repeat(6,1fr);gap:.68vh}
+#platforms button{justify-content:space-between;gap:.2em;text-align:left;padding:.4em .8em}
+#platforms span{font-size:.8em;color:var(--b)}
+#platforms b{display:block;font:900 italic 1.38em Arial;color:white;margin-bottom:.14em}
+#platforms svg{width:48%;color:#a8b8bd}#platforms .selected svg{color:var(--a)}
+#viewWeapon{position:relative;cursor:grab;touch-action:none;background-image:linear-gradient(#e1f3ff08 1px,transparent 1px),linear-gradient(90deg,#e1f3ff08 1px,transparent 1px);background-size:3.5em 3.5em}
+#viewWeapon:active{cursor:grabbing}
+#viewWeapon>div{position:absolute;top:1%;left:5%;display:flex;align-items:center;gap:1.15em;color:#bccecf;pointer-events:none}
+#kitName{font:900 italic 2.45em Arial;color:#fff}
+#designation{font-size:.93em;word-spacing:.45em}
+#viewWeapon footer{position:absolute;bottom:1.2%;left:0;right:0;text-align:center;color:#a4b9c1;font-size:.8em;word-spacing:.65em}
+#stats3{display:flex;flex-direction:column;justify-content:space-between;padding:.3em .05em .4em 1em}
+.stLine section{font-size:.81em;color:#def0f5}.stLine strong{font:700 1.14em Arial}
+.stLine aside{position:relative;background:#405261ad;margin-top:.36em;height:max(3px,.43vh)}
+.stLine aside>*{position:absolute;top:0;bottom:0;background:#adc7d2}
+.caption button{padding:.52em 1.2em;font-size:.81em!important}
+#countkit{margin-left:.84em;color:var(--a);font:900 1.24em Arial}
+#labMsg{margin-left:1.5em;color:#b7cfda;font-size:.84em}
+#kitSlots,#kitOptions{display:grid;grid-template-columns:repeat(7,1fr);gap:.66em;padding-bottom:1.05vh}
+#kitOptions{grid-template-columns:repeat(4,1fr);padding-top:.38vh}
+#kitSlots button,#kitOptions button{text-align:left;flex-direction:column;align-items:flex-start;gap:.36em;padding:0 1.02em}
+#kitSlots small,#kitOptions small{color:#b8cbd4;font-size:.81em;font-weight:500}
+#kitSlots .fitted small{color:var(--a)}
+#kitSlots .fitted small:after{content:'  ◆';font-size:.84em}
+#kitOptions .selected b{color:var(--a)}
+#armory .bottom{font-size:.79em;color:var(--b)}
+@media(max-aspect-ratio:4/3){#armory{font-size:1.35vw;padding:0 2%}#armory .row{grid-template-columns:18% auto 20%}#menu{--u:1.17vw}}
+</style></head>
+<body>
+<canvas id="scene"></canvas><canvas id="hud"></canvas>
+<div id="menu">
+<div class="tools">
+<button id="mixopen" aria-label="声音设置" title="声音设置与试听"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7H8M13 7H21M3 17H12M17 17H21"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button>
+<button id="sound" aria-label="开关声音" title="开关声音"></button>
+<button id="full" aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button>
+</div>
+<main id="main">
+<div class="brand"><svg viewBox="0 0 62 40" fill="currentColor"><path d="M0 4H60L52 13H34L22 37H10L22 13H7Z"/><path fill="white" d="M36 17H53L45 26H31ZM29 30H42L35 37H25Z"/></svg>TIDEBREAK</div>
+<h1 id="title">潮汐前线<i></i><i></i></h1>
+<div class="mode"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1C6.6 1 3 5 3 10Q3 16 12 23Q21 16 21 10C21 5 17.4 1 12 1M12 6A3.6 3.6 0 1 0 12 13.2A3.6 3.6 0 1 0 12 6"/></svg>晴湾港<em></em>三点征服<em></em><b>6 V 6</b></div>
+<p id="desc">占领并守住据点，率先获得 200 分的队伍获胜。</p>
+<div id="stats" hidden></div>
+<div class="actions">
+<button id="play"><span id="action">进入战场</span><svg viewBox="0 0 32 24" fill="currentColor"><path d="M0 0H9L19 12L9 24H0L10 12ZM13 0H22L32 12L22 24H13L23 12Z"/></svg></button>
+<button id="armOpen"><svg viewBox="0 0 64 26" fill="currentColor"><path d="M0 7H20L22 3H31V6H48V10H63V13H48V16H33L36 24H29L26 16H20L17 23H13L14 16H9L0 20Z"/></svg><span>枪匠<small id="chosenName"></small></span></button>
+<button id="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M4 9h2m2 0h2m2 0h2m2 0h3M4 12h2m2 0h2m2 0h2m2 0h3M7 15h10"/></svg>操作指南</button>
+</div>
+</main></div>
+<div id="armory" hidden>
+<div class="heading"><h2>枪匠 <small>ARMORY</small></h2><button id="personView" style="margin-left:2em">查看持枪人物</button><div class="spacer"></div><button id="kitCancel">取消</button><button id="kitApply">应用并装备</button></div>
+<div class="row"><div id="platforms"></div><div id="viewWeapon"><div><b id="kitName"></b><span id="designation"></span></div><footer>拖动旋转　 /　 滚轮缩放　 /　 双击复位</footer></div><div id="stats3"></div></div>
+<div class="caption"><b>配件</b><strong id="countkit"></strong><span id="labMsg"></span><div class="spacer"></div><button id="resetKit">恢复原厂配置</button></div>
+<div id="kitSlots"></div><div id="kitOptions"></div>
+<div class="bottom"><span>悬停查看属性变化　·　绿色表示提升，橙色表示降低</span><span>局内更改装备后须重新装填　 /　 Esc 取消</span></div>
+</div>
+<div id="mixer" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mixheading">
+<h2 id="mixheading">声音设置</h2>
+<p id="mixnote">可单独调节枪声、环境和命中提示。按 M 快速静音。</p>
+<div id="mixrows"></div>
+<div class="preview"><button id="testAR">主武器</button><button id="testHG">手枪</button><button id="testHS">爆头击杀</button><button id="mixclose">完成</button></div>
+</div></div>
+<div id="help" hidden><div class="box">
+<h2>操作指南</h2>
+<p>你是蓝队突击手，身边有 5 名 AI 队友。开局或暂停时进入枪匠改装主武器。进入 A、B、C 的圆圈夺取据点，敌我双方同时在场时争夺暂停。每个据点每秒得 1 分，每次击杀得 1 分。先得 200 分获胜。击杀旁的金色数字为个人得分。</p>
+<div class="keys">
+<div>移动<kbd>W A S D</kbd></div><div>转动视角<kbd>鼠标移动</kbd></div>
+<div>开火<kbd>鼠标左键</kbd></div><div>瞄准<kbd>按住右键</kbd></div>
+<div>冲刺<kbd>左 Shift</kbd></div><div>跳跃<kbd>空格</kbd></div>
+<div>蹲下 / 冲刺滑铲<kbd>C</kbd></div><div>换弹<kbd>R</kbd></div>
+<div>步枪 / 手枪<kbd>1 / 2 或滚轮</kbd></div><div>破片手雷<kbd>G</kbd></div>
+<div>战绩<kbd>按住 Tab</kbd></div><div>暂停<kbd>Esc / P</kbd></div>
+</div>
+<p>脱离伤害后自动回血，阵亡 3 秒后重新部署。按 M 静音，暂停后可在右上角调整音量。若浏览器未锁定鼠标，可按住右键拖动视角，或使用方向键转向、F 开火。</p>
+<button id="return">返回</button></div></div>
+<div id="unsupported" hidden><div class="box"><h2>无法启动 3D 画面</h2>请使用开启硬件加速的新版 Chrome 或 Edge 打开。</div></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),canvas=$('scene'),hud=$('hud'),ui=hud.getContext('2d'),gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'}); window.gl=gl;
+if(!gl){$('unsupported').hidden=false;throw Error('WebGL 2 required')}
+const PI=Math.PI,TAU=2*PI,{sin,cos,sqrt,abs,min,max,floor,ceil,round,atan2,hypot,pow}=Math,
+clamp=(v,a=0,b=1)=>min(b,max(a,v)),mix=(a,b,t)=>a+(b-a)*t,approach=(a,b,k,dt)=>mix(a,b,1-Math.exp(-k*dt)),
+add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+scale=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>scale(a,1/(Math.hypot(...a)||1));
+const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],O=[0,0,0],white=0xfffaf0,navy=0x26374a,steel=0x576779,teal=0x108598,gold=0xffae25,orange=0xf4682b,coal=0x182535;
+let seed=317;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const random=(a=0,b=1)=>a+Math.random()*(b-a),C=c=>Array.isArray(c)?c:[(c>>16)/255,((c>>8)&255)/255,(c&255)/255];
+function mat(a,b){let r=new Float32Array(16);for(let i=0;i<16;i++)for(let j=0;j<4;j++)r[i]+=a[(i&3)+j*4]*b[(i&12)+j];return r}
+function perspective(fov,ratio,n=.035,f=330){let k=1/Math.tan(fov/2);return [k/ratio,0,0,0,0,k,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0]}
+function view(p,r,u,f){return [r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,p),-dot(u,p),dot(f,p),1]}
+function axes(y,p){let r=[cos(y),0,sin(y)],f=[sin(y)*cos(p),sin(p),-cos(y)*cos(p)];return [r,cross(r,f),f]}
+function program(v,f){
+const p=gl.createProgram();for(let [type,src] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){
+const sh=gl.createShader(type);gl.shaderSource(sh,'#version 300 es\n'+src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(p,sh)}
+gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
+let a={p};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){let n=gl.getActiveUniform(p,i).name;a[n]=gl.getUniformLocation(p,n)}return a;
+}
+const sky=program(`
+out vec2 v;
+void main(){v=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2))*2.-1.;gl_Position=vec4(v,1.,1.);}`,`
+precision highp float;
+in vec2 v;
+out vec4 frag;
+uniform mat3 rays;
+uniform sampler2D noiseTex;
+uniform float time;
+float noise(vec2 a){return texture(noiseTex,a/256.).r;}
+void main(){
+vec3 d=normalize(rays*vec3(v,1.));
+vec3 c=mix(vec3(1.,.923,.793),vec3(.429,.652,.821),smoothstep(-.09,.27,d.y));
+c=mix(c,vec3(.117,.281,.457),smoothstep(.17,.78,d.y));
+vec2 p=d.xz/(max(.01,d.y)+.09)*3.4+vec2(time*.018,0.);
+float n=noise(p)*.481+noise(p*2.35)*.243+noise(p*5.)*.123+noise(p*11.)*.076+noise(p*24.)*.047+noise(p*46.)*.03;
+float m=smoothstep(.42,.677,n)*smoothstep(.01,.18,d.y);
+c=mix(c,mix(vec3(.743,.786,.81),vec3(1.,.975,.934),smoothstep(.38,.684,n)),m);
+c+=vec3(.32,.22,.1)*pow(max(0.,dot(d,normalize(vec3(-.87,.98,.44)))),6.);
+frag=vec4(c,1.);
+}`);
+gl.uniform1i(sky.noiseTex,1);
+const depth=program(`layout(location=0) in vec3 pos;uniform mat4 light;void main(){gl_Position=light*vec4(pos,1.);}`,`precision highp float;void main(){}`);
+const paint=program(`
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec3 color;
+layout(location=3) in vec3 attr;
+uniform mat4 vp,model,light;
+uniform int pass;
+out vec3 N,P,K,T,S,localP,localN;
+void main(){
+vec4 w=model*vec4(pos,1.);
+localP=pos;localN=normal;P=w.xyz;mat3 B=mat3(model);
+N=normalize(B*(normal/max(vec3(.000001),vec3(dot(B[0],B[0]),dot(B[1],B[1]),dot(B[2],B[2])))));K=color;T=attr;
+S=(light*vec4(P+N*(pass==2?.0016:.022),1.)).xyz*.5+.5;
+gl_Position=vp*w;
+}`,`
+precision highp float;
+precision highp sampler2DShadow;
+precision highp int;
+in vec3 N,P,K,T,S,localP,localN;
+uniform sampler2D atlas,noiseTex,ao,matter,roadMap;
+uniform sampler2DShadow sunTex;
+uniform vec3 eye,sun;uniform vec4 muzzle,explosion;
+uniform int pass;
+out vec4 frag;
+float shadow(){
+if(max(abs(S.x-.5),abs(S.y-.5))>.499)return 1.;
+vec3 q=S-vec3(0.,0.,.00042);
+vec2 t=pass==2?vec2(.00058):vec2(.000205);
+return (texture(sunTex,q+vec3(t,0.))+texture(sunTex,q+vec3(-t,0.))+texture(sunTex,q+vec3(t.x,-t.y,0.))+texture(sunTex,q+vec3(-t.x,t.y,0.)))*.25;
+}
+
+void main(){
+vec3 n=normalize(N),v=eye-P;
+float dist=max(.001,length(v));v/=dist;
+vec3 b=K;
+float kind=T.z;
+if(kind>8.5){
+vec2 a=T.xy*2.-1.;
+float head=length((a-vec2(0.,.775))*vec2(1.55,2.5));
+float person=length(vec2(a.x*1.05,(a.y-.34)*1.22));
+float legs=length(vec2((abs(a.x)-.235)*1.5,(a.y+.48)*.97));
+float shape=min(min(1.7*head,person),legs*1.49);
+frag=vec4(.032,.043,.065,.5*(1.-smoothstep(.47,.769,shape))*shadow());return;
+}
+if(kind>6.5){
+vec2 p=T.xy*2.-1.;
+float a=1.-smoothstep(.09,1.02,length(p)+.22*(texture(noiseTex,T.xy*.036).r-.5));
+frag=vec4(K,a*(8.-kind)*.64);return;
+}
+if(kind>5.5){
+float r=length(T.xy*2.-1.);
+frag=vec4(.037,.045,.059,.49*(1.-smoothstep(.02,1.,r)));return;
+}
+if(kind>.5&&kind<1.5){
+vec4 a=texture(atlas,T.xy);if(a.a<.42)discard;b*=a.rgb;
+}
+bool cloth=kind<-.5;
+vec3 world=(pass==0&&!cloth)?P:localP;
+vec3 orient=abs(pass==0&&!cloth?n:normalize(localN));
+vec2 uv=orient.y>.725?world.xz:(orient.x>.68?world.zy:world.xy);
+bool deck=pass==0&&abs(P.y)<.075&&n.y>.8&&abs(P.z)<30.&&abs(P.x)<24.;
+bool weapon=pass>0;
+bool road=deck&&abs(P.x)<7.98&&P.y<.004;
+if(cloth)uv=vec2(localP.x+.44*localP.z,localP.y*.52+localP.z*.59);
+vec2 st=uv*(cloth?2.65:weapon?2.24:deck?.138:.184);
+vec4 f=texture(matter,st);
+vec4 detail=texture(matter,st*3.2);
+float dirt=clamp(.44-f.r,0.,1.),grit=detail.g-.47;
+float ambient=1.,metal=weapon?.57:.15;
+float rough=.69,wet=0.;
+if(cloth){
+vec2 clothUV=vec2(localP.x+.68*localP.z,localP.y*.73+.421*localP.z);
+float fleck=texture(matter,clothUV*vec2(1.07,1.74)+.1).r+texture(matter,clothUV*vec2(3.47,5.38)).r*.44+detail.r*.097;
+if(kind> -1.5){
+float s=smoothstep(.401,.468,fleck);
+b=mix(.638*b+.029,b*1.025,s);
+b=mix(b,vec3(.24,.214,.152),smoothstep(.696,.749,fleck)*.79);
+b+=vec3(.118,.095,.073)*smoothstep(.818,.893,fleck);
+b*=1.-smoothstep(.75,.85,detail.r)*.195;
+b*=.945+.073*sin(localP.y*87.+sin(localP.x*73.)+cos(localP.z*70.));
+}
+float weave=.5+.5*sin(uv.x*1742.)*sin(uv.y*1571.);
+b*=.854+.18*f.b+.12*grit+(weave-.5)*.038;
+metal=kind< -2.5?.24:.05;rough=kind< -2.5?.46:.858;
+n=normalize(n+.079*(vec3(f.b,grit+.5,detail.g)-.5));
+}else if(kind<1.5){
+if(weapon){
+b*=.942+.149*(f.r-.4)+grit*.211;
+float edge=1.-smoothstep(.82,.998,max(max(orient.x,orient.z),orient.y));
+float steelEdge=edge*smoothstep(.36,.72,f.b);
+b+=vec3(.101,.098,.087)*(steelEdge+(1.-detail.a)*.95);
+b+=vec3(.12)*smoothstep(.731,.854,f.g)*smoothstep(.42,.744,detail.r);
+rough=.42+f.b*.155;
+}else{
+float lum=dot(b,vec3(.25,.65,.10));
+b=mix(vec3(lum),b,.71);
+if(deck){
+float wear=texture(roadMap,P.xz/vec2(48.,60.)+.5).r;
+vec2 p=P.xz;
+vec2 edge=abs(fract(p/vec2(4.,5.))-.5);
+float seam=smoothstep(.48,.501,max(edge.x,edge.y));
+if(road){b=vec3(.318,.333,.341);seam*=.14;}
+else if(P.y<.004)b=vec3(.565,.55,.509);
+else if(P.y<.04){b=mix(vec3(.367,.355,.317),b,smoothstep(.224,.508,f.b+grit*.32));}
+float grain=(f.g-.46)*.36+(detail.g-.49)*.295;
+b*=.81+(f.r-.32)*.43+grain;
+b+=vec3(.077)*smoothstep(.70,.94,detail.g);
+b*=mix(.31,1.,wear)*mix(.53,1.,f.a)*(1.-.25*seam);
+wet=smoothstep(.571,.712,f.r+(detail.r-.5)*.22)*.85;
+b*=1.-wet*.29;
+rough=mix(.84,.22,wet);
+}else{
+vec4 streak=texture(matter,st*vec2(4.24,.31));
+vec4 seam=texture(matter,st*vec2(.9,.165));
+float foot=1.-smoothstep(0.,1.12+f.r*1.42,P.y);
+float grime=dirt*.38+smoothstep(.44,.79,streak.b)*.151+foot*(.14+seam.g*.078+dirt*.41);
+float scratch=clamp((1.-f.a)*.78+smoothstep(.68,.87,f.g+.15*grit)*.27,0.,1.);
+b=mix(b,vec3(.34,.296,.241),scratch*.93);
+b*=clamp(1.028-grime+(f.b-.49)*.169+grit*.111,.44,1.16);
+b=mix(b,vec3(.401,.346,.261),foot*.162);
+if(kind<.5&&lum<.34){metal=.48;rough=.53;}
+if(kind>.5)b*=.86+detail.r*.163;
+}
+}
+vec3 bump=vec3(f.g-.49,detail.g-.49,f.b-.47);
+n=normalize(n+bump*(deck?.21:weapon?.057:.083)*min(1.,21./dist));
+}
+vec3 keyLight=pass==2?normalize(vec3(-.61,.79,.61)):sun;
+float lam=dot(n,keyLight),vis=pass==1?1.:shadow();
+float key=max(lam,0.)*vis;
+if(pass==0){
+ambient=mix(texture(ao,P.xz/vec2(54.,66.)+.5).r,1.,smoothstep(.01,1.93,P.y));
+if(abs(P.x)>26.9||abs(P.z)>32.9)ambient=1.;
+}
+vec3 hemi=mix(vec3(.39,.337,.295),vec3(.435,.571,.75),n.y*.5+.5);
+hemi+=vec3(.072,.053,.035)*max(0.,-lam);
+if(weapon)hemi+=pass==2?vec3(.061,.076,.088):vec3(.062);
+vec3 lighting=hemi+vec3(.918,.773,.565)*key;
+vec3 c=b*lighting*ambient;
+if(pass==2){
+float back=max(0.,dot(n,normalize(vec3(.72,.4,-.84))));
+c+=vec3(.37,.396,.428)*pow(back,3.)*(.25+.56*(1.-max(0.,dot(n,v))));
+c*=.88+.12*vis;
+}
+float ndv=clamp(dot(n,v),0.,1.),rim=pow(1.-ndv,3.);
+vec3 refl=reflect(-v,n);
+float shine=pow(max(dot(normalize(keyLight+v),n),.0001),mix(148.,10.,rough));
+float spec=shine*key*(.123+.62*metal+wet*.66);
+c+=spec*vec3(1.,.885,.701);
+c+=vec3(.649,.788,.89)*rim*(.032+.27*metal+wet*.42);
+if(wet>0.)c+=vec3(.675,.745,.785)*wet*(.053+rim*.53);
+if(weapon&&!cloth){
+float strip=pow(max(0.,dot(refl,normalize(vec3(-.35,.9,-.26)))),11.);
+c+=vec3(.525,.647,.723)*strip*.247;
+if(pass==2)c+=vec3(.11,.135,.148)*max(dot(n,normalize(vec3(1.,.4,-.8))),0.);
+}
+if(kind< -3.5){
+float band=smoothstep(.018,.134,refl.y);
+c=mix(vec3(.039,.039,.033),vec3(.236,.261,.279),band)*(.71+.48*key);
+c+=vec3(.677,.696,.712)*pow(max(0.,dot(refl,normalize(vec3(.55,.36,.61)))),19.);
+c+=vec3(.22,.239,.265)*rim;
+}
+if(kind>1.5&&kind<2.5)c=b*1.14;
+if(kind>2.5&&kind<3.5){
+float skyline=.045+.113*floor(texture(noiseTex,vec2(refl.x*.163,.4)).r*4.);
+vec3 reflected=mix(vec3(.046,.091,.119),vec3(.59,.77,.919),smoothstep(skyline-.113,skyline+.02,refl.y));
+reflected+=vec3(.083,.124,.148)*smoothstep(-.31,.26,refl.y);
+c=mix(b*.54,reflected,.53+rim*.36)+f.r*.066;
+c+=vec3(1.,.86,.65)*pow(max(dot(refl,keyLight),0.),46.);
+}
+if(kind>3.5&&kind<4.5)c=mix(vec3(.023,.321,.389),vec3(.459,.711,.78),.17+f.r*.49+grit*.23);
+if(kind>4.5)c=b;
+if(muzzle.w>0.){
+vec3 offset=muzzle.xyz-P;
+c+=vec3(1.,.52,.16)*muzzle.w*(.16+max(0.,dot(n,normalize(offset)))*.8)/(1.+2.7*dot(offset,offset));
+}
+if(explosion.w>0.){
+vec3 offset=explosion.xyz-P;
+c+=vec3(1.,.43,.093)*explosion.w*(.42+max(0.,dot(n,normalize(offset))))/(1.+.21*dot(offset,offset));
+}
+c=max(c,vec3(.002));
+c=mix(c,vec3(1.)-.18*exp(-max(c-.82,vec3(.0))*4.9),smoothstep(.80,.98,c));
+if(pass==0){
+float fog=1.-exp(-max(dist-6.,0.)*.0058-max(dist-45.,0.)*.0086);
+c=mix(c,vec3(.774,.819,.848),min(fog,.95));
+}
+frag=vec4(c,1.);
+}`);
+for(let [index,name] of ['atlas','noiseTex','ao','sunTex','matter','roadMap'].entries())gl.uniform1i(paint[name],index);
+let sun=norm([-.85,.82,.574]),lf=scale(sun,-1),lr=norm(cross(lf,Y)),lu=cross(lr,lf);
+let light=mat([1/43,0,0,0,0,1/43,0,0,0,0,-1/90,0,0,0,0,1],view([0,3,0],lr,lu,lf));
+gl.uniformMatrix4fv(paint.light,false,light);gl.uniform3fv(paint.sun,sun);
+function texture(i,src,wrap=false){
+gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+if(src instanceof Uint8Array)gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,src);
+else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+if(!wrap)for(let t of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,t,gl.CLAMP_TO_EDGE)
+}
+function surface(w,h){let t=document.createElement('canvas');t.width=w;t.height=h;return t.getContext('2d')}
+let art=surface(2048,2048),ao=surface(1080,1320);
+ao.fillStyle='white';ao.fillRect(0,0,1080,1320);
+function shade(x,z,w,d,k=1){for(let i=1;i<=7;i++){let b=i*i*.024*k;ao.fillStyle='rgba(0,0,0,'+(.11*(1-i/9))+')';ao.fillRect((x-w/2-b+27)*20,(z-d/2-b+33)*20,(w+2*b)*20,(d+2*b)*20)}}
+const marks=['02','01','HARBOR','A','B','C','CAUTION','T-30','TB','<>','///','⬆','04','SECURITY','09','CARGO','SECTOR','DEPOT','30','12','+','PORT','07','»','TIDEBREAK','KEEP CLEAR','M4A1','MP5','M14','M4','M249','M24'];
+for(let [i,t] of marks.entries()){
+art.save();art.translate(i%4*512+256,floor(i/4)*256+128);art.fillStyle='white';
+if(i===9){art.beginPath();for(let [x,y] of [[-235,-110],[235,-110],[160,-37],[40,-37],[-35,111],[-125,111],[-50,-37],[-175,-37]])art.lineTo(x,y);art.fill();art.beginPath();for(let [x,y] of [[60,-10],[180,-10],[63,108],[0,108]])art.lineTo(x,y);art.fill()}
+else if(i===10){for(let j=-2;j<=2;j++){art.beginPath();art.moveTo(j*84,-114);art.lineTo(j*84+67,-114);art.lineTo(j*84-4,114);art.lineTo(j*84-71,114);art.fill()}}
+else {art.textAlign='center';art.textBaseline='middle';art.font='1000 280px Arial';let f=art.measureText(t);art.scale(478/f.width,204/(f.actualBoundingBoxAscent+f.actualBoundingBoxDescent));art.fillText(t,0,(f.actualBoundingBoxAscent-f.actualBoundingBoxDescent)*.5)}
+art.restore()
+}
+texture(0,art.canvas);texture(1,Uint8Array.from({length:65536},()=>rand()*256),true);
+
+// 混凝土、锈斑、金属划痕和沥青颗粒使用周期噪声，地面磨损按港区坐标绘制。
+function surfaceMaps(){
+const N=1024,pix=new Uint8Array(N*N*4),grain=new Float32Array(N*N);
+let sd=30173;let next=()=>((sd=Math.imul(sd,1664525)+1013904223>>>0)/4294967296);
+for(let i=0;i<N*N;i++)grain[i]=next();
+for(let k=4;k<=512;k*=2){
+let mask=k-1,delta=k/N,gain=1/Math.pow(k/4,.32);
+for(let y=0;y<N;y++){
+let v=y*delta,l=v|0,b=l*k,d=(l+1&mask)*k,t=v-l;t*=t*(3-2*t);
+for(let x=0;x<N;x++){
+let u=x*delta,i=u|0,j=i+1&mask,r=u-i;r*=r*(3-2*r);
+let n=mix(mix(grain[b+i],grain[b+j],r),mix(grain[d+i],grain[d+j],r),t),ix=4*(y*N+x);
+if(k===4){pix[ix]=110;pix[ix+1]=120;pix[ix+2]=117;pix[ix+3]=255}
+pix[ix]=clamp(pix[ix]+(n-.5)*gain*108,0,255);
+if(k>=64)pix[ix+1]=clamp(pix[ix+1]+(n-.5)*59,0,255);
+if(k>=16)pix[ix+2]=clamp(pix[ix+2]+(n-.5)*28,0,255)
+}
+}
+}
+let cracks=surface(N,N);
+cracks.fillStyle='#fff';cracks.fillRect(0,0,N,N);
+for(let i=0;i<145;i++){
+let x=next()*N,y=next()*N;cracks.lineWidth=.3+next()*1.1;
+cracks.strokeStyle='rgba(0,0,0,'+(.24+next()*.53)+')';cracks.beginPath();cracks.moveTo(x,y);
+let a=next()*TAU;for(let k=0;k<7;k++){x+=cos(a)*next()*7;y+=sin(a)*next()*7;cracks.lineTo(x,y);a+=next()*.9-.45}
+cracks.stroke()
+}
+let gaps=cracks.getImageData(0,0,N,N).data;
+for(let i=0;i<grain.length;i++){
+pix[i*4+1]=clamp(pix[i*4+1]+(grain[i]-.5)*131,0,255);
+pix[i*4+2]=clamp(pix[i*4+2]+(grain[i]-.5)*71,0,255);
+pix[i*4+3]=gaps[i*4]
+}
+gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,pix);gl.generateMipmap(gl.TEXTURE_2D);
+let wear=surface(2048,2048);wear.scale(2048/48,2048/60);wear.translate(24,30);
+wear.fillStyle='white';wear.fillRect(-24,-30,48,60);
+wear.lineCap='round';
+// 货车行驶痕迹和刹车印
+for(let j=0;j<29;j++){
+wear.save();wear.translate((j%3?0:(next()>.5?1:-1)*14)+next()*7-3.5,next()*62-31);wear.rotate(next()*.57-.285);
+for(let x of [-.91,.91]){
+let l=next()*9+3;
+for(let k=0;k<15;k++){
+let a=x+k*.016;
+wear.strokeStyle='rgba(30,24,19,'+(.05+next()*.135)+')';wear.lineWidth=.011+next()*.027;
+wear.beginPath();wear.moveTo(a,next()*.61);wear.bezierCurveTo(a+.19,l*.39,a+.28,l*.72,a+.53,l+next());wear.stroke()
+}
+}
+wear.restore()
+}
+for(let i=0;i<126;i++){
+let x=next()*48-24,z=next()*60-30,a=next()*TAU,thickness=.009+next()*.028;
+for(let k=0;k<32;k++){
+wear.beginPath();wear.moveTo(x,z);x+=cos(a)*next()*.133;z+=sin(a)*next()*.133;a+=next()*1.92-.96;
+wear.lineWidth=thickness;wear.lineTo(x,z);wear.strokeStyle='rgba(20,19,18,.52)';wear.stroke();
+if(next()<.13){wear.lineTo(x+.167*next(),z+.168*next());wear.lineWidth=.014;wear.stroke()}
+}
+}
+for(let j=0;j<410;j++){
+let x=next()*48-24,z=next()*60-30;
+for(let i=0;i<12;i++){
+wear.beginPath();wear.arc(x+next()*.83,z+next()*.54,.008+next()*.042,0,TAU);wear.fillStyle='rgba(42,37,31,.43)';wear.fill()
+}
+}
+texture(5,wear.canvas)
+}
+surfaceMaps();
+
+const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+function frame(p=O,x=X,y=Y,z=Z){return [...x,0,...y,0,...z,0,...p,1]}
+let buffer=[],basis=identity;
+function turn(p,yaw,fn,pitch=0,roll=0){
+let old=basis,sy=sin(yaw),cy=cos(yaw),sx=sin(pitch),cx=cos(pitch),sz=sin(roll),cz=cos(roll);
+let r=[cy,0,-sy],u=[sy*sx,cx,cy*sx],z=[sy*cx,-sx,cy*cx];
+basis=mat(old,frame(p,add(scale(r,cz),scale(u,sz)),add(scale(u,cz),scale(r,-sz)),z));fn();basis=old
+}
+function vertex(p,n,c,u,v,k){
+let m=basis,x=p[0],y=p[1],z=p[2],a=n[0],b=n[1],d=n[2];
+buffer.push(x*m[0]+y*m[4]+z*m[8]+m[12],x*m[1]+y*m[5]+z*m[9]+m[13],x*m[2]+y*m[6]+z*m[10]+m[14],a*m[0]+b*m[4]+d*m[8],a*m[1]+b*m[5]+d*m[9],a*m[2]+b*m[6]+d*m[10],c[0],c[1],c[2],u,v,k)
+}
+function face(a,b,c,d,color,k=0,n=null,id=0){
+n=n||norm(cross(sub(b,a),sub(c,a)));let col=C(color),x=id%4/4,y=floor(id/4)/8;
+vertex(a,n,col,x,y+.125,k);vertex(b,n,col,x+.25,y+.125,k);vertex(c,n,col,x+.25,y,k);
+if(d){vertex(c,n,col,x+.25,y,k);vertex(d,n,col,x,y,k);vertex(a,n,col,x,y+.125,k)}
+}
+const V=[X,Y,Z];
+function box(x,y,z,w,h,d,col,e=0,k=0){
+let p=[x,y,z],s=[w*.5,h*.5,d*.5];e=min(e,...s);let a=s.map(v=>v-e);
+for(let i=0;i<3;i++){
+let j=(i+1)%3,l=(i+2)%3;
+for(let sign of [-1,1]){
+let center=add(p,scale(V[i],s[i]*sign)),A=scale(V[j],a[j]),B=scale(V[l],a[l]);
+face(sub(sub(center,A),B),sub(add(center,A),B),add(add(center,A),B),add(sub(center,A),B),col,k,scale(V[i],sign));
+if(e)for(let sign2 of [-1,1]){
+let q=add(center,scale(A,sign2)),t=add(sub(q,scale(V[i],e*sign)),scale(V[j],e*sign2));
+face(sub(q,B),sub(t,B),add(t,B),add(q,B),col,k,norm(add(scale(V[i],sign),scale(V[j],sign2))))
+}
+}
+}
+if(e)for(let i of [-1,1])for(let j of [-1,1])for(let l of [-1,1]){
+let t=add(p,[i*a[0],j*a[1],l*a[2]]);face(add(t,[i*e,0,0]),add(t,[0,j*e,0]),add(t,[0,0,l*e]),null,col,k,norm([i,j,l]))
+}
+}
+function tube(a,b,r,col,sides=10,r2=r,k=0){
+if(preciseMetal&&sides>=10)sides=max(18,sides);
+let axis=norm(sub(b,a)),u=norm(cross(axis,abs(axis[1])>.9?Z:Y)),v=cross(axis,u);
+let w=u;
+for(let i=1;i<=sides;i++){
+let t=TAU*i/sides,n=add(scale(u,cos(t)),scale(v,sin(t)));
+let p=add(a,scale(w,r)),q=add(a,scale(n,r)),s=add(b,scale(n,r2)),t2=add(b,scale(w,r2));
+if(preciseMetal&&sides>=10){
+let taper=(r-r2)/max(.0001,hypot(...sub(b,a))),aN=norm(add(w,scale(axis,taper))),bN=norm(add(n,scale(axis,taper))),c=C(col);
+for(let [point,normal] of [[p,aN],[q,bN],[s,bN],[s,bN],[t2,aN],[p,aN]])vertex(point,normal,c,0,0,k)
+}else face(p,q,s,t2,col,k);
+face(p,q,a,null,col,k,scale(axis,-1));face(s,t2,b,null,col,k,axis);w=n;
+}
+}
+function sign(id,x,y,z,w,h,col=white,rot=0){
+let r=[cos(rot)*w*.5,0,-sin(rot)*w*.5],u=[0,h*.5,0],p=[x,y,z];
+face(sub(sub(p,r),u),sub(add(p,r),u),add(add(p,r),u),add(sub(p,r),u),col,1,[sin(rot),0,cos(rot)],id)
+}
+function ring(x,y,z,r,w,col,k=0,N=64){
+let at=(i,d)=>[x+sin(i*TAU/N)*d,y,z+cos(i*TAU/N)*d];for(let i=0;i<N;i++)face(at(i,r),at(i+1,r),at(i+1,r-w),at(i,r-w),col,k,Y)
+}
+function mesh(prev){
+let o=prev||{vao:gl.createVertexArray(),vbo:gl.createBuffer()};
+gl.bindVertexArray(o.vao);gl.bindBuffer(gl.ARRAY_BUFFER,o.vbo);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(buffer),prev?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
+if(!prev)for(let i=0;i<4;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,48,i*12)}
+o.count=buffer.length/12;buffer=[];return o
+}
+function draw(o,m=identity){if(!o)return;
+if(shadowWriting)gl.uniformMatrix4fv(depth.light,false,mat(portraitMatrix,m));else gl.uniformMatrix4fv(paint.model,false,m);gl.bindVertexArray(o.vao);gl.drawArrays(gl.TRIANGLES,0,o.count)}
+
+// 晴湾港 · 地形、码头与工业设施
+function rock(x,y,z,r,h,c,n=8){
+let points=Array.from({length:n},(_,i)=>{let a=i*TAU/n,s=.85+.3*rand();return [cos(a)*s,rand(),sin(a)*s]});
+let prev=points.map(p=>[x+r*p[0],y,z+r*p[2]]);
+for(let j=0;j<3;j++){
+let cur=points.map(p=>[x+r*(p[0]*[.83,.57,.34][j]+.08*j),y+h*([.24,.62,.89][j]+p[1]*.16),z+r*p[2]*[.85,.59,.34][j]]);
+for(let i=0;i<n;i++){
+let l=(i+1)%n;face(prev[l],prev[i],cur[i],cur[l],c);
+if(j===2)face(cur[l],cur[i],[x+.15*r,y+h,z],null,c)
+}prev=cur
+}
+}
+box(0,-2.6,0,470,.1,470,0x1ca2c1,0,4);
+for(let i=0;i<44;i++){
+let a=TAU*(i+rand())/44,r=98+rand()*38;
+rock(cos(a)*r,-6,sin(a)*r,18+rand()*25,15+rand()*36,0x6089b1)
+}
+for(let i=0;i<23;i++){
+let a=TAU*i/23;
+if(cos(a)<-.59)continue;
+let x=cos(a)*69,z=sin(a)*70;
+rock(x,-6,z,11+rand()*13,13+rand()*16,0xb3aa97);
+for(let j=0;j<6;j++){
+let xx=x+rand()*20-9,zz=z+rand()*16-8,H=4+rand()*19;
+box(xx,H/2,zz,6,H,6,[0xf4ebd5,0xe2cdb8,0xbcd5d9][j%3]);
+box(xx,H,zz,6.3,.6,6.3,j%3===0?orange:white);
+for(let l=1;l<4;l++)box(xx,H-2.4*l,zz,6.06,1.08,6.06,0x447389)
+}
+}
+function crane(x,z,y,dir){
+turn([x,0,z],dir,()=>{
+for(let i of [-1,1])for(let j of [-1,1]){
+tube([i*2,-2,j*2],[i*.86,y,j*.86],.44,0xeb8628,4);
+box(i*1.7,2,j*1.7,1.1,5,1.1,navy)
+}
+for(let f=1;f<y;f+=3){
+let t=1.9-f/y;box(0,f,0,t*2+.38,.36,t*2+.38,gold);
+for(let i of [-1,1])tube([i*t,f,t],[-i*(t-.15),f+3,t-.15],.13,orange,5);
+}
+box(0,y,0,3.8,1.24,3.8,navy,.18);box(4,y+1.1,0,23,1.05,1.75,0xff9e16,.11);
+box(-5.5,y+1.8,0,3.85,2.7,2.38,gold,.15);box(-5.5,y+1.9,0,3.94,.3,2.43,navy);
+box(1.8,y+.42,0,2.52,2.15,2.5,0xfef1d1,.19);box(1.88,y+.47,0,2.6,1,2.56,0x184661,.14,3);
+for(let i of [-1,1]){
+tube([-1,y+1.4,i*.6],[.8,y+5,i*.6],.18,gold,6);
+tube([2.4,y+1.4,i*.6],[.8,y+5,i*.6],.18,gold,6);
+for(let j of [15,10,-6])tube([j,y+1.52,i*.64],[.8,y+5,i*.65],.041,navy,5);
+box(6.5,y+.77,i*.88,17.6,.16,.055,0xa64221);
+for(let j=-7;j<16;j+=1.45)box(j,y+1.07,i*.881,.09,.92,.04,0xc76318);
+}
+box(11,y+.4,0,2.4,.6,1.39,navy);
+for(let j of [-1,1])tube([11+j*.59,y+.3,0],[11+j*.2,y-4.2,0],.042,coal,5);
+box(11,y-4.19,0,1.1,.79,.76,gold,.13);sign(10,11,y-4.19,.39,1,.6,coal);
+tube([11,y-4.54,0],[11,y-5.07,0],.115,navy);
+})
+}
+crane(-17,-33,15,-.22);crane(-39,7,18,1.4);crane(29,33,15,PI);crane(-35,-46,21,1.7);
+let horizon=mesh();
+let walls=[];let breakableCrates=[],destructibles=[];
+let navSurfaces=[],navStairs=[];
+function solid(x,z,w,d,h,b=0){
+walls.push({x,z,w,d,h,b,l:x-w/2,r:x+w/2,n:z-d/2,s:z+d/2});if(!b)shade(x,z,w,d)
+}
+function wall(x,z,w,d,h,c,e=.055){solid(x,z,w,d,h);box(x,h/2,z,w,h,d,c,e)}
+function rail(x,y,z,len,rot=0,c=gold){
+turn([x,y,z],rot,()=>{
+let n=ceil(len/2.65);
+for(let i=0;i<=n;i++){let x=-len/2+len*i/n;box(x,.53,0,.075,1.06,.075,c);box(x,.13,0,.15,.26,.15,navy)}
+for(let h of [.55,1.04])box(0,h,0,len,.085,.085,c)
+})
+}
+function wire(a,b,sag){
+let p=a;for(let i=1;i<=12;i++){let t=i/12,q=add(add(a,scale(sub(b,a),t)),[0,-4*sag*t*(1-t),0]);tube(p,q,.021,navy,5);p=q}
+}
+function palm(x,z,h,lean=.8,block=false){
+if(block)solid(x,z,1,1,h*.74);
+let p=[x,0,z];
+for(let i=1;i<=13;i++){
+let f=i/13,q=[x+lean*f*f,h*f,z+.35*sin(4*f)];
+tube(p,q,.245-.102*f,i%2?0x86543a:0x996344,8,.196-.093*f);p=q
+}
+for(let j=0;j<16;j++){
+let a=j*2.4,l=h*(.33+rand()*.23),rise=(j/16)*.67-.23;
+let point=(t,w,c)=>[p[0]+cos(a)*l*t-sin(a)*w,p[1]+l*(rise*t+.24*sin(t*PI)-.23*t*t)-c,p[2]+sin(a)*l*t+cos(a)*w];
+let colors=[0x254738,0x3f6134,0x667935,0x91a546];
+let color=colors[floor(j/4)];
+for(let i=0;i<16;i++){
+let t=i/16,n=t+.0625;
+for(let k of [-1,1]){
+let A=point(t,0,0),B=point(n,0,0),D=point(t+.051,k*l*.134*sin(PI*(t+.058)),.122),E=point(n+.034,k*l*(.119+.023*sin(i*3.57))*sin(PI*(n+.012)),.174);
+let normal=norm(cross(sub(D,A),sub(B,A)));if(normal[1]<0)normal=scale(normal,-1);
+face(A,B,E,D,k<0?color:scale(C(color),.86),0,normal)
+}
+}
+}
+}
+function container(x,z,rot,color){
+solid(x,z,rot?2.65:6.6,rot?6.6:2.65,2.85);
+turn([x,0,z],rot,()=>{
+let dark=scale(C(color),.7);
+box(0,1.42,0,6.5,2.82,2.52,color,.05);
+for(let s of [-1,1]){
+for(let j=-3;j<=3;j+=.36)box(j,1.42,s*1.274,.185,2.51,.104,color,.025);
+for(let y of [.11,2.73])box(0,y,s*1.269,6.58,.18,.15,dark,.02);
+for(let j of [-1,1]){
+box(j*3.16,1.42,s*1.27,.2,2.82,.161,color);
+box(s*3.26,1.42,j*.61,.08,2.57,1.16,dark);
+box(s*3.31,1.42,j*.61,.05,2.44,1.08,color);
+for(let t of [.25,.92])box(s*3.35,1.42,j*t,.065,2.69,.072,0xc7cbbe)
+}
+sign(9,0,1.68,s*1.34,1.7,.75,white,s>0?0:PI);sign(15,0,1,s*1.34,1.7,.36,white,s>0?0:PI);
+for(let j of [-1,1])sign(10,s*2.7,2.41,j*1.34,.51,.25,0xffdb72)
+}
+})
+}
+function crate(x,z,s=1.5,y=0,c=0x8395a2){
+let h=s*.87;
+let breakable=abs(x-5.88)<.02&&abs(z-.27)<.02&&abs(s-1.8)<.02&&y===0;
+if(breakable){breakableCrates.push({x,z,w:s,d:s,h,b:y,type:'wood',damage:0,max:6.2,broken:false,color:c});return}
+solid(x,z,s,s,y+h,y);
+turn([x,y,z],0,()=>{
+box(0,h*.5,0,s-.08,h-.06,s-.08,c,.095);
+for(let j of [-1,1]){
+box(j*(s*.5-.1),h*.5,0,.18,h,s,navy,.035);
+box(0,h*.5,j*(s*.5-.037),s*.69,h*.63,.04,scale(C(c),.7),.015);
+box(0,h*.5,j*(s*.5-.015),s*.58,h*.52,.043,c,.018);
+for(let t of [-1,1])box(j*(s*.5-.089),h*.5,t*s*.29,.2,h*.88,.081,steel);
+for(let t of [.065,h-.065])box(0,t,j*(s*.5-.065),s,.13,.135,navy,.025);
+sign(6,0,h*.59,j*(s*.5+.011),s*.4,s*.089,white,j===1?0:PI);
+box(0,h*.37,j*s*.5,s*.32,.078,.024,gold);
+box(j*s*.5,h*.68,0,.03,.16,s*.25,gold)
+}
+})
+}
+function barrier(x,z,length,rotate=0){
+solid(x,z,rotate?.78:length,rotate?length:.78,1.06);
+turn([x,0,z],rotate,()=>{
+box(0,.2,0,length,.4,.8,0x9ba6a9,.09);
+box(0,.625,0,length,.83,.55,0xe3e0cf,.058);
+box(0,.96,0,length,.22,.565,gold,.032);
+for(let s of [-1,1]){
+sign(10,0,.96,s*.286,length*.94,.21,navy);
+for(let i of [-1,1])box(i*(length/2-.24),.51,s*.28,.17,.58,.038,0xc75126)
+}
+})
+}
+function warehouse(side){
+let x=9.6*side,z=8*side;
+for(let i of [-1,1])solid(x+4.35*i,z,4.3,8,7.3);
+solid(x,z,4.4,8,7.3,4.26);
+turn([x,0,z],side===1?0:PI,()=>{
+for(let j of [-1,1]){
+box(j*4.35,3.5,0,4.3,7,8,0xf7f0dc,.19);
+box(j*4.35,1.19,0,4.34,2.38,8.045,0x17778a,.095);
+box(j*4.35,.24,0,4.4,.48,8.09,steel,.051);
+box(j*4.35,2.56,0,4.32,.124,8.19,gold);
+box(j*4.35,5.93,0,4.32,1.41,8.09,teal);
+for(let k of [-1,1]){
+box(2.27*j,2.28,4*k,.31,4.56,.42,navy,.04);
+box(2.28*j,1,4.04*k,.35,2,.5,gold,.04);
+box(6.3*j,3.6,3.91*k,.26,6.86,.33,0xddd7c7,.04);
+box(j*4.38,5.92,4.065*k,3.45,.78,.04,0x144260,0,3);
+for(let xx of [-1,0,1])box(j*4.38+xx,5.92,k*4.1,.07,.85,.09,navy);
+sign(side===1?0:1,4.36*j,3.91,4.02*k,2.4,1.94,teal,k>0?0:PI);
+sign(10,4.35*j,.81,k*4.062,2.7,.24,white)
+}
+for(let t of [-3,0,3]){
+box(2.18*j,2.3,t,.2,4.6,.23,steel);box(0,4.13,t,4.6,.25,.23,navy);
+box(0,3.99,t,2.4,.058,.14,0xffffff,0,2);
+box(6.5*j,3.7,t+.2,.1,6.26,.059,0xa4adab)
+}
+box(0,4.53,j*4.01,4.85,.59,.5,navy,.07);
+box(0,4.53,j*4.28,3.77,.08,.08,0x9fffff,0,2);
+sign(2,0,5.86,j*4.048,3.55,.66,navy,j>0?0:PI);
+box(6.53*j,4,0,.15,2.46,3.72,teal,.055);
+sign(side===1?0:1,6.622*j,4.03,0,2.96,1.92,white,j*PI/2);
+for(let t of [-3.52,3.52]){
+tube([j*6.57,.1,t],[j*6.57,6.99,t],.104,navy,8);
+for(let h of [.8,2.7,5.4])tube([j*6.57,h,t],[j*6.57,h+.17,t],.138,gold,8)
+}
+}
+box(0,5.63,0,4.66,2.74,8.02,white);
+box(0,6.96,0,13.35,.34,8.35,navy,.065);
+box(0,7.21,0,13.48,.21,8.43,0xffba43,.045);
+rail(0,7.28,4,12.82);rail(-6.31,7.28,0,7.98,PI/2);rail(6.31,7.28,0,7.98,PI/2);
+box(.43,7.92,0,5.5,1.3,4.6,0xe8e7dd,.085);
+for(let i=0;i<6;i++)box(.6,7.52+i*.145,2.32,4.73,.079,.11,steel);
+for(let i=0;i<2;i++){tube([-2+i,7.5,0],[-2+i,10.2+i*1.2,0],.08,navy);box(-2+i,9.61,0,.41,.74,.29,white)}
+})
+}
+function tower(){
+let x=3,z=-13;
+solid(x,z,5.1,5.1,13);
+turn([x,0,z],0,()=>{
+box(0,4.86,0,5.08,9.72,5.08,0xf6ebd1,.36);
+box(0,2,0,5.12,4,5.12,teal,.32);
+box(0,4.08,0,5.166,.27,5.166,gold,.09);
+for(let i=0;i<4;i++)turn(O,i*PI/2,()=>{
+box(0,1.5,2.58,2.51,3,.11,navy,.05);
+for(let j=0;j<11;j++)box(0,.18+j*.23,2.64,2.2,.2,.04,steel);
+sign(9,0,6.86,2.55,2.99,1.56,teal);sign(21,0,5.63,2.55,2.57,.61,navy);
+box(0,8.78,2.56,4.34,.57,.13,navy,.03);
+for(let j of [-1,1])box(j*1.94,5,2.58,.12,9.49,.21,0xd6cbb7);
+rail(0,10.23,3.84,6.9);
+});
+tube([0,9.32,0],[0,10.03,0],3.04,navy,8,4.2);
+tube([0,10,0],[0,10.29,0],4.47,0xeee5d2,8);
+tube([0,10.29,0],[0,11.02,0],3.41,orange,8,3.77);
+tube([0,11,0],[0,12.87,0],3.77,0x123753,8,4.24,3);
+for(let i=0;i<16;i++){
+let a=i*PI/8,r=i%2===0?1:.928;
+tube([r*3.75*cos(a),10.82,r*3.75*sin(a)],[r*4.29*cos(a),12.96,r*4.29*sin(a)],.098,navy,6)
+}
+for(let [y,r,h,c] of [[12.87,4.5,.23,navy],[13.1,4.6,.48,white],[13.58,4.55,.13,teal],[13.7,2.23,.86,steel]])tube([0,y,0],[0,y+h,0],r,c,8);
+for(let i of [-1,1]){
+tube([i*1.2,14,0],[i*1.2,17.7+i,0],.08,navy,7);box(i*1.2,17.7+i,0,.18,.23,.18,orange,0,2);
+box(i*1.2,15.06,0,.48,1.16,.58,white,.06)
+}
+tube([0,14.31,0],[0,15.46,0],.12,steel,8);
+tube([-.31,14.92,0],[.28,15.6,.23],.31,0xc0ced0,12,1.16);tube([.28,15.6,.23],[.74,16.08,.33],.076,white,8)
+})
+}
+function elevatedDeck(x,z,w,d,y,color=0x536b73){
+ const thickness=.32;
+ solid(x,z,w,d,y,y-thickness);
+ box(x,y-thickness*.5,z,w,thickness,d,color,.06);
+ rail(x,y+.02,z-d*.5+.08,w,0,0xd09a3d);
+ rail(x,y+.02,z+d*.5-.08,w,0,0xd09a3d);
+ navSurfaces.push({x,z,w,d,y});
+}
+function stairRun(x,z,dir,steps,width,stepDepth,stepHeight,color=0x63777b){
+ const side=[-dir[1],dir[0]];
+ for(let i=0;i<steps;i++){
+  const cx=x+dir[0]*(i+.5)*stepDepth,cz=z+dir[1]*(i+.5)*stepDepth;
+  const top=(i+1)*stepHeight,b=max(.02,top-.30);
+  solid(cx,cz,width,stepDepth,top,b);
+  turn([cx,0,cz],atan2(dir[0],dir[1]),()=>box(0,top-.15,0,width,.30,stepDepth,color,.035));
+ }
+ rail(x+side[0]*width*.5,0,z+side[1]*width*.5,steps*stepDepth,atan2(dir[0],dir[1]),0xd09a3d);
+ rail(x-side[0]*width*.5,0,z-side[1]*width*.5,steps*stepDepth,atan2(dir[0],dir[1]),0xd09a3d);
+ navStairs.push({
+  bottom:{x:x+dir[0]*.45*stepDepth,z:z+dir[1]*.45*stepDepth,y:0},
+  top:{x:x+dir[0]*(steps-.45)*stepDepth,z:z+dir[1]*(steps-.45)*stepDepth,y:steps*stepHeight},
+  dir:[...dir],steps,width,stepDepth,stepHeight
+ });
+}
+// 重做后的晴湾港布局。主路横贯中线，建筑入口朝向主路，侧翼由集装箱和矮掩体组成。
+const points=[{x:-14,z:0,name:'A'},{x:0,z:0,name:'B'},{x:14,z:0,name:'C'}],rad=3.9;
+box(0,-.35,0,48,.68,60,0x373835);
+for(let x=-20;x<=20;x+=4)for(let z=-25;z<=25;z+=5){
+ box(x+.02,-.012,z,3.96,.024,4.96,((x/4+z/5)%3===0)?0xaaaead:0xc3c5be);
+ if(abs(x)<10)box(x+.02,.006,z+.42,3.86,.014,.055,0x4e5658);
+}
+for(let [x,z,w,d] of [[0,-29.55,47.5,.55],[0,29.55,47.5,.55],[-23.55,0,.55,58.8],[23.55,0,.55,58.8]])wall(x,z,w,d,3.2,0x52636a);
+// 车辆主路与两条侧路，保持足够宽的交火距离
+box(0,.014,0,43,.025,7.6,0x272c2d);
+box(0,.02,-11,43,.025,4.1,0x34393a);
+box(0,.02,11,43,.025,4.1,0x34393a);
+for(let x=-20;x<=20;x+=5){box(x,.035,0,2.2,.012,.08,0xe2c26a);box(x,.035,-11,2.2,.012,.06,0xd1b969);box(x,.035,11,2.2,.012,.06,0xd1b969)}
+function portBuilding(x,z,w,d,h,color){
+ const t=.38,front=z+d/2,back=z-d/2,left=x-w/2,right=x+w/2;
+ wall(left,z,t,d,h,color);wall(right,z,t,d,h,color);wall(x,back,w,t,h,color);
+ wall(left+w*.18,front,w*.36,t,h,color);wall(right-w*.18,front,w*.36,t,h,color);
+ box(x,h+.08,z,w+.24,.16,d+.24,0x263e49,.03);
+ box(x,1.65,front+.03,w*.34,3.3,.06,0x254b5e,.02);
+}
+portBuilding(-18,10,8,9,5.5,0xd6d7cf);
+portBuilding(18,-10,8,9,5.5,0x879a99);
+// 集装箱作成连续的左侧掩体，端部留出可绕行的开口
+container(-19,17,0,0xe26832);container(-19,10,PI/2,0x247b9c);container(7,16,0,0x2a7890);
+// 低矮掩体和木箱，位置围绕主路边缘，避免堵住目标点入口
+barrier(-8,-8,4.2);barrier(8,8,4.2);barrier(-6,5,4.1,PI/2);barrier(6,-5,4.1,PI/2);
+barrier(-18,1,4.4);barrier(18,-1,4.4);
+crate(-10,12,1.8);crate(-7,12,1.35);crate(-10,15,1.45);
+crate(9,-12,1.8);crate(6,-12,1.35);crate(9,-15,1.45);
+crate(5.88,.27,1.8);crate(8,.27,1.52,0,0xc99a5d);
+// 两条真正接地的高架路线，楼梯每一级都注册到多高度导航图
+stairRun(14,-11,[0,1],7,3.2,.72,.48,0x687d82);
+elevatedDeck(14,0,5.2,16,3.36,0x4d6871);
+stairRun(-14,11,[0,-1],6,3.2,.72,.40,0x687d82);
+elevatedDeck(-14,0,5.2,16,2.40,0x4d6871);
+for(let z of [-6,6]){box(14,1.62,z,.22,3.24,.22,0x243b45,.02);box(-14,1.2,z,.22,2.4,.22,0x243b45,.02)}
+// 中央目标区用开阔地连接，目标点本身不再被屏障切断
+for(let [x,z] of [[-14,0],[0,0],[14,0]]){box(x,.03,z,7.6,.03,7.6,0x31393a);box(x,.045,z,5.9,.018,5.9,0x3c4647)}
+const world=mesh();
+function addDestructible(x,z,w,d,h,type,color,maxDamage,b=0){
+ const o={x,z,w,d,h,b,type,color,damage:0,max:maxDamage,broken:false,l:x-w/2,r:x+w/2,n:z-d/2,s:z+d/2};
+ destructibles.push(o);walls.push(o);return o
+}
+for(const o of breakableCrates){o.l=o.x-o.w/2;o.r=o.x+o.w/2;o.n=o.z-o.d/2;o.s=o.z+o.d/2;destructibles.push(o);walls.push(o)}
+addDestructible(-5.5,4.1,.12,3.2,2.45,'glass',0x9fcbd2,2.2);
+addDestructible(0,-4.8,3.2,.22,2.7,'wall',0x9b9b8d,15);
+addDestructible(16,-13.1,.2,4.4,2.6,'shutter',0x68777d,11);
+function destructibleRay(p,d,o,maxDist){
+ let lo=0,hi=maxDist;
+ for(const [pos,dir,minv,maxv] of [[p[0],d[0],o.l,o.r],[p[1],d[1],o.b,o.h],[p[2],d[2],o.n,o.s]]){
+  if(abs(dir)<1e-7){if(pos<minv||pos>maxv)return 1e9;continue}
+  let a=(minv-pos)/dir,b=(maxv-pos)/dir;if(a>b){let t=a;a=b;b=t}
+  lo=max(lo,a);hi=min(hi,b);if(lo>hi)return 1e9
+ }
+ return lo>=0?lo:hi>=0?0:1e9
+}
+function nearestDestructible(p,d,maxDist=87){
+ let hit=null;for(const o of destructibles){if(o.broken)continue;let t=destructibleRay(p,d,o,maxDist);if(t<maxDist&&(!hit||t<hit.t))hit={o,t}}return hit
+}
+function damageDestructible(o,amount,point,dir,explosive=false){
+ if(!o||o.broken)return;
+ o.damage+=amount;let ratio=clamp(o.damage/o.max),p=point||[o.x,.8,o.z];
+ if(o.type==='glass'||explosive)sparks(p,o.type==='glass'?5:9,explosive);
+ else for(let i=0;i<2;i++)fx(p,[random(-1.2,1.2),random(.2,1.6),random(-1.2,1.2)],.2,.035,o.type==='wood'?0xc28c55:0x9b9b92,7);
+ if(ratio<1){sample(o.type==='glass'?'hit':'steel',o.type==='glass'?.08:.045,0,o.type==='glass'?1.16:.74,0,'world');return}
+ o.broken=true;
+ if(o.type==='glass')sample('hit',.24,0,1.28,0,'world');else sample('steel',.13,0,.72,0,'world');
+ let count=o.type==='glass'?16:10,spread=o.type==='glass'?3.8:2.6;
+ for(let i=0;i<count;i++)fx([o.x+random(-o.w/2,o.w/2),random(.2,o.h),o.z+random(-o.d/2,o.d/2)],[random(-spread,spread),random(.7,3.8),random(-spread,spread)],random(.28,.72),random(.018,.07),o.type==='glass'?0x9fcbd2:o.type==='wood'?0x9a714c:0x858985,10);
+ for(let i=0;i<4;i++)puff(p,[random(-1,1),random(.7,2.4),random(-1,1)],random(.5,1.1),random(.42,.9),o.type==='glass'?.35:.55);
+ if(player&&hypot(o.x-player.x,o.z-player.z)<15)announce(o.type==='glass'?'玻璃破碎':o.type==='shutter'?'卷帘门被破坏':o.type==='wall'?'薄墙被击穿':'木箱被摧毁',1.2)
+}
+function drawDestructibles(){
+ for(const o of destructibles){if(o.broken)continue;let ratio=clamp(o.damage/o.max),fade=1-ratio*.25;
+  if(o.type==='glass'){
+   box(o.x,o.h*.5,o.z,o.w,o.h,o.d,o.color,.012,3);box(o.x,.08,o.z,.08,o.h+.08,.08,0x4f6267,.012);box(o.x,o.h-.04,o.z,.08,.08,.08,0x4f6267,.012);
+   if(ratio>.15)for(let i=0;i<3;i++)tube([o.x,o.h*(.18+i*.23),o.z-o.d*.48],[o.x,o.h*(.3+i*.19),o.z+o.d*.48],.008,0x37535a,4)
+  }else if(o.type==='wood'){
+   box(o.x,o.h*.5,o.z,o.w,o.h,o.d,o.color,.08);box(o.x,o.h*.5,o.z,.12,o.h+.04,o.d+.02,0x334044,.025);box(o.x,o.h*.5,o.z,o.w+.02,.12,.12,0xa97c54,.02)
+  }else if(o.type==='wall'){
+   box(o.x,o.h*.5,o.z,o.w,o.h*fade,o.d,o.color,.045);if(ratio>.18)box(o.x,.66,o.z-.125,o.w*.44,.08,.025,0x4a4d49,.004)
+  }else{
+   box(o.x,o.h*.5,o.z,o.w,o.h*fade,o.d,o.color,.025);for(let y=.24;y<o.h*fade;y+=.23)box(o.x,y,o.z,o.w+.012,.035,o.d+.02,0x344247,.004)
+  }
+ }
+}
+texture(2,ao.canvas);
+function bake(){
+let size=min(3072,gl.getParameter(gl.MAX_TEXTURE_SIZE));
+gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,size,size,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+for(let [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+let fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,gl.getParameter(gl.TEXTURE_BINDING_2D),0);
+gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+gl.viewport(0,0,size,size);gl.useProgram(depth.p);gl.uniformMatrix4fv(depth.light,false,light);
+gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);gl.bindVertexArray(world.vao);gl.drawArrays(gl.TRIANGLES,0,world.count);
+gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+}
+bake();
+
+// 预览使用近距离阴影贴图。场景与人物分层，远景按屏幕分辨率柔化。
+let shadowWriting=false,portraitMatrix,studioFB,studioMap,portMap,blurSource;
+const softScene=program(`
+out vec2 uv;
+void main(){uv=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(uv*2.-1.,1.,1.);}
+`,`
+precision highp float;
+in vec2 uv;out vec4 color;
+uniform sampler2D envScene;
+uniform float level;
+void main(){
+vec2 o=vec2(.0022,.0031);
+vec3 rgb=textureLod(envScene,uv,level).rgb*.36;
+rgb+=(textureLod(envScene,uv+o,level).rgb+textureLod(envScene,uv-o,level).rgb+textureLod(envScene,uv+vec2(o.x,-o.y),level).rgb+textureLod(envScene,uv+vec2(-o.x,o.y),level).rgb)*.16;
+float g=dot(rgb,vec3(.29,.596,.114));
+vec3 c=mix(vec3(g),rgb,.67)*vec3(.79,.808,.799)+vec3(.042,.044,.047);
+c*=1.08-.73*dot(uv-.5,uv-.5);
+color=vec4(c,1.);
+}`);
+gl.uniform1i(softScene.envScene,6);blurSource=gl.createTexture();
+function focusBackground(){
+gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,blurSource);
+gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,canvas.width,canvas.height,0);gl.generateMipmap(gl.TEXTURE_2D);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+gl.disable(gl.DEPTH_TEST);gl.useProgram(softScene.p);gl.uniform1f(softScene.level,clamp(Math.log2(canvas.height/136),1,4));
+gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
+}
+function shadowPortrait(fn,center){
+gl.activeTexture(gl.TEXTURE3);
+portMap=gl.getParameter(gl.TEXTURE_BINDING_2D);
+let size=1536;
+if(!studioFB){
+studioFB=gl.createFramebuffer();studioMap=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,studioMap);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,size,size,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+for(let [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+gl.bindFramebuffer(gl.FRAMEBUFFER,studioFB);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,studioMap,0);
+gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE)
+}
+let L=norm([.61,-.79,-.61]),R=norm(cross(L,Y)),U=cross(R,L);
+portraitMatrix=mat([.835,0,0,0,0,.835,0,0,0,0,-.4,0,0,0,0,1],view(center,R,U,L));
+gl.bindFramebuffer(gl.FRAMEBUFFER,studioFB);gl.viewport(0,0,size,size);
+gl.useProgram(depth.p);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);shadowWriting=true;fn();shadowWriting=false;
+gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,studioMap);
+gl.useProgram(paint.p);gl.uniformMatrix4fv(paint.light,false,portraitMatrix)
+}
+function restorePort(){
+gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,portMap);gl.uniformMatrix4fv(paint.light,false,light)
+}
+
+// 武器和战斗员模型
+var preciseMetal=true;
+const ivory=0xebe2c6,black=0x171a19,gunmetal=0x323636,rubber=0x272a26,cyan=0xc6c5a9;
+// 第一人称武器零件与可动左臂
+function buildSleeve(){
+shape([[-.16,.114,.124],[0,.121,.113],[.046,.118,.113],[.127,.109,.115],[.193,.114,.103],[.25,.104,.098],[.324,.094,.097],[.412,.102,.092],[.48,.091,.087],[.554,.093,.087],[.593,.101,.096],[.655,.085,.079],[.733,.082,.083],[.799,.073,.068],[.898,.061,.056]],0x737460,-1,22,.91,.081);
+shape([[.634,.093,.094],[.679,.093,.09],[.763,.084,.077]],0x484737,-2,20,.88,.035);
+shape([[.761,.083,.079],[.786,.084,.08],[.94,.065,.068],[1.025,.057,.057]],0x22231d,-2,24);
+shape([[.779,.084,.082],[.831,.082,.08]],0x444233,-2,20);
+for(let k=0;k<15;k++)turn(O,k*TAU/15,()=>box(0,.795,.08,.022,.04,.009,0x282b24,.004,-2));
+return mesh()
+}
+function buildGlove(){
+patchGear(.026,0,0,.116,.108,.164,0x34352c);
+patchGear(-.025,-.008,0,.041,.082,.126,0x524f41);
+for(let j=0;j<4;j++){
+let z=-.063+j*.041;
+oval(.065,-.017,z,.076,.035,.021,0x2e3029);
+oval(.136,.028,z,.022,.054,.021,0x252822);
+oval(.003,-.029,z,.027,.027,.021,0x4b473a);
+}
+seam([-.009,-.012,.043],[-.008,.054,-.054],.028,0x34332b,12);
+oval(-.013,.062,-.079,.027,.024,.059,0x36372f);
+patchGear(-.05,.003,.01,.01,.039,.058,0x777159);
+return mesh()
+}
+function buildMagazine(short){
+let w=short?.074:.113,h=short?.183:.259,d=short?.105:.167;
+box(0,-h/2,0,w,h,d,gunmetal,.014);
+box(0,-h+.012,0,w+.015,.044,d+.012,gold,.008);
+box(0,-.018,0,w+.003,.031,d+.007,black,.005);
+for(let j of [-1,0,1])box(0,-h*.49,j*d*.3,w+.008,h*.62,.018,black,.004);
+for(let s of [-1,1])for(let i=0;i<5;i++)box(s*(w/2+.006),-.05-i*.023,.008,.004,.009,.011,i<2?gold:steel);
+tube([0,.002,-d*.38],[0,.002,d*.39],.015,0xe5a744,9);
+return mesh()
+}
+let armMesh=buildSleeve(),gloveMesh=buildGlove(),mags=[buildMagazine(false),buildMagazine(true)],slides=[];
+
+// 光学管身、镜框、压圈和调节鼓
+function scopeRing(z0,z1,y,outer,inner,c,n=36){
+for(let i=0;i<n;i++){
+let a=i*TAU/n,b=(i+1)*TAU/n,u=[sin(a),cos(a),0],v=[sin(b),cos(b),0];
+let point=(r,w,z)=>[w[0]*r,y+w[1]*r,z];
+for(let [r,side] of [[outer,1],[inner,-1]])for(let [w,z] of [[u,z0],[v,z0],[v,z1],[v,z1],[u,z1],[u,z0]]){
+vertex(point(r,w,z),scale(w,side),C(side>0?c:0x1c1f20),0,0,0)
+}
+for(let z of [z0,z1])face(point(inner,u,z),point(outer,u,z),point(outer,v,z),point(inner,v,z),c,0,z===z0?scale(Z,-1):Z)
+}
+}
+function sight(y,z,w,h){
+let body=0x222626,dial=0x404440,axis=.182;
+box(0,.119,z,.121,.036,.176,body,.007);
+box(0,.137,z,.092,.04,.123,0x343735,.008);
+scopeRing(z-.085,z+.067,axis,.071,.062,body);
+scopeRing(z+.056,z+.078,axis,.074,.061,dial);
+scopeRing(z+.078,z+.082,axis,.072,.065,body);
+scopeRing(z-.082,z-.069,axis,.076,.062,dial);
+for(let i=0;i<36;i++)turn([0,axis,z+.052],0,()=>{
+box(0,.073,0,.005,.005,.02,body,.001)
+},0,i*TAU/36);
+for(let j of [-1,1]){
+tube([j*.058,axis,z],[j*.08,axis,z],.032,body,18);
+tube([j*.079,axis,z],[j*.092,axis,z],.036,dial,22);
+tube([j*.091,axis,z],[j*.096,axis,z],.029,body,22);
+box(j*.097,axis,z,.003,.004,.039,dial)
+}
+tube([0,.238,z],[0,.267,z],.029,body,22);
+tube([0,.26,z],[0,.276,z],.032,dial,24);
+for(let i=0;i<16;i++)turn([0,.267,z],i*PI/8,()=>box(0,0,.031,.006,.014,.003,body));
+for(let j of [-1,1])tube([j*.037,.115,z+.082],[j*.037,.115,z+.097],.011,dial,8)
+}
+function buildGun(short){
+box(.058,-.122,.009,.117,.11,.151,rubber,.025,-2);
+turn([0,-.089,-.013],0,()=>{
+box(0,0,0,.092,.204,.13,0x292b27,.018);
+for(let j=0;j<8;j++)box(0,-.08+j*.02,.001,.096,.009,.132,0x1c1f1d,.004)
+},-.212);
+box(0,.002,-.119,.104,.071,.371,0x292c28,.012);
+tube([0,.046,-.211],[0,.046,-.341],.031,0x141616,22);
+tube([0,.046,-.34],[0,.046,-.349],.022,0x353634,22);
+box(0,-.069,-.113,.048,.018,.144,0x272923,.007);
+box(0,-.037,-.176,.05,.081,.023,0x222420,.007);
+let chassis=mesh();
+box(0,.052,-.128,.112,.082,.396,0x393d3d,.016);
+box(0,.093,-.118,.066,.005,.324,0x242725,.003);
+for(let i=0;i<8;i++)for(let j of [-1,1]){
+turn([j*.055,.052,-.059+i*.014],0,()=>box(0,0,0,.006,.052,.007,0x181b1b),.179);
+if(i<5)turn([j*.055,.052,-.291+i*.016],0,()=>box(0,0,0,.006,.044,.009,0x1c1e1e),.179)
+}
+box(0,.061,.069,.077,.046,.014,0x171a19,.006);
+box(0,.092,-.166,.075,.009,.075,0x5c6262,.003);
+for(let i of [-1,1]){
+box(.039*i,.097,.043,.026,.027,.037,0x171919,.004);
+tube([.038*i,.101,.062],[.038*i,.101,.064],.004,0xdfe8ca,10);
+box(i*.056,.005,-.092,.013,.019,.055,0x212525,.003)
+}
+box(0,.104,-.291,.018,.031,.027,0x181c1b,.004);box(0,.107,-.277,.008,.014,.003,0xc19b62);
+slides[1]=mesh();return chassis
+}
+let guns=[null,buildGun(true)];
+
+// 连续截面的布料和硬质装备，顶点法线沿曲面插值
+function shape(rows,color,material=-2,facets=16,roundness=1,fold=0){
+let c=C(color),rings=[],ns=[];
+function sp(a){return Math.sign(a)*pow(abs(a),roundness)}
+for(let j=0;j<rows.length;j++){
+let [y,xr,zr,ox=0,oz=0]=rows[j],r=[];
+for(let i=0;i<facets;i++){
+let a=i*TAU/facets,w=1+fold*(.58*sin(5*a+1.3*j)+.32*cos(9*a-j*.7));
+r.push([ox+sp(sin(a))*xr*w,y,oz+sp(cos(a))*zr*w])
+}
+rings.push(r)
+}
+for(let j=0;j<rings.length;j++){
+let a=[],r=rings[j],l=rings[max(0,j-1)],h=rings[min(rings.length-1,j+1)];
+for(let i=0;i<facets;i++){
+let t=norm(sub(r[(i+1)%facets],r[(i-1+facets)%facets]));
+let up=norm(sub(h[i],l[i]));a.push(norm(cross(t,up)))
+}
+ns.push(a)
+}
+for(let j=0;j<rings.length-1;j++)for(let i=0;i<facets;i++){
+let k=(i+1)%facets;
+for(let [l,t] of [[j,i],[j,k],[j+1,k],[j+1,k],[j+1,i],[j,i]])vertex(rings[l][t],ns[l][t],c,i/facets,j/rows.length,material)
+}
+for(let j of [0,rows.length-1]){
+let r=rings[j],p=scale(add(r[0],r[facets/2]),.5);
+for(let i=0;i<facets;i++)face(p,r[i],r[(i+1)%facets],null,color,material,j===0?[0,-1,0]:Y)
+}
+}
+function oval(x,y,z,w,h,d,c,k=-2,n=14){
+let rows=[];for(let i=-4;i<=4;i++){let a=i*PI*.115;rows.push([y+h*sin(a),w*cos(a),d*cos(a),x,z])}
+shape(rows,c,k,n)
+}
+function patchGear(x,y,z,w,h,d,c,k=-2){
+let r=min(h*.22,.012),t=h*.5;
+shape([[y-t,w*.421,d*.417,x,z],[y-t+r,w*.5,d*.5,x,z],[y+t-r,w*.5,d*.5,x,z],[y+t,w*.427,d*.416,x,z]],c,k,12,.34)
+}
+function seam(a,b,r,c,n=7){tube(a,b,r,c,n,r,-2)}
+function chest(team){
+let wear=team?0x8d795c:0x716d53,web=team?0x7a664d:0x645e4d,pad=team?0x544a3c:0x464539,edge=team?0x958165:0x828065,thread=0x292c26;
+shape([[-.095,.156,.107],[-.03,.185,.121],[.03,.186,.128],[.07,.17,.105],[.13,.159,.113],[.203,.165,.111],[.31,.19,.128],[.407,.214,.124],[.48,.224,.114],[.512,.192,.097],[.555,.1,.085]],wear,-1,22,.82,.062);
+shape([[.116,.166,.123],[.157,.181,.141],[.315,.198,.151],[.412,.206,.146],[.473,.159,.132]],web,-2,16,.6,.028);
+shape([[.022,.181,.12],[.041,.191,.139],[.095,.184,.136],[.101,.177,.132]],pad,-2,18,.71);
+patchGear(0,.061,-.14,.101,.057,.025,thread,-3);
+box(0,.061,-.156,.065,.035,.01,0x69675a,.004,-3);
+for(let side of [-1,1]){
+patchGear(side*.181,.078,-.012,.071,.127,.096,web);
+box(side*.208,.093,-.012,.022,.016,.109,pad);
+patchGear(side*.146,.104,.109,.077,.106,.076,pad);
+for(let i=0;i<3;i++)seam([side*.164,.207+.046*i,-.088],[side*.178,.207+.046*i,.101],.012,edge);
+turn([side*.124,.43,-.073],0,()=>{
+patchGear(0,0,0,.065,.247,.103,pad);
+patchGear(0,.034,-.05,.052,.127,.018,web);
+box(0,.042,-.064,.058,.047,.018,thread,.006);
+box(0,.045,-.078,.043,.016,.01,edge)
+},.28,-side*.205);
+seam([side*.097,.478,-.101],[side*.13,.519,.063],.026,web);
+seam([side*.13,.508,.069],[side*.1,.385,.133],.023,edge);
+for(let i=0;i<3;i++)box(side*.201,.198+i*.041,.006,.008,.02,.131,pad);
+}
+patchGear(0,.343,-.129,.317,.268,.094,pad);
+for(let j=0;j<6;j++){
+let y=.24+j*.0385;
+box(0,y,-.178,.292,.026,.008,web,.003,-2);
+for(let i=-3;i<=3;i++)box(i*.042,y,-.183,.003,.019,.002,0x37372e,0,-2)
+}
+patchGear(0,.405,-.183,.119,.048,.015,thread);sign(24,0,.405,-.193,.098,.024,0xd6ccac,PI);
+for(let j=-1;j<=1;j++){
+turn([j*.099,.234,-.184+abs(j)*.011],-j*.111,()=>{
+patchGear(0,0,0,.093,.147,.078,web,-1);
+box(0,.065,0,.077,.043,.061,0x292d27,.003);
+patchGear(0,.031,-.029,.091,.055,.045,edge);
+box(0,-.004,-.047,.026,.107,.013,pad,.005,-2);
+tube([0,.017,-.053],[0,.017,-.059],.009,thread,9);
+for(let i of [-1,1])seam([i*.041,-.061,-.03],[i*.041,.026,-.03],.0025,edge)
+})
+}
+for(let k=0;k<2;k++){
+let s=k?1:-1;
+patchGear(.192*s,.267,.003,.06,.15,.122,web,-1);
+patchGear(.053*s,.371,.159,.084,.19,.043,web);
+}
+patchGear(0,.333,.153,.313,.305,.124,web,-1);
+patchGear(0,.273,.217,.267,.166,.069,pad);
+for(let j=0;j<4;j++)box(0,.216+j*.038,.252,.219,.02,.011,edge,.003,-2);
+for(let j of [-1,1])patchGear(.095*j,.324,.223,.021,.265,.066,web);
+patchGear(0,.406,.218,.127,.047,.018,team?0x93422b:0x465b60);
+patchGear(-.159,.364,.158,.07,.188,.09,thread,-3);
+seam([-.153,.429,.155],[-.185,.661,.201],.0055,thread);
+ // 防弹衣肩领、侧腰封和下摆分层，保持人体胸腔的锥形比例
+ shape([[.404,.185,.119],[.452,.198,.127],[.508,.174,.108],[.548,.13,.088]],pad,-2,20,.74,.018);
+ for(let side of [-1,1]){
+  patchGear(side*.205,.323,-.012,.048,.168,.108,web,-1);
+  patchGear(side*.205,.235,.018,.045,.052,.087,edge,-1);
+  seam([side*.22,.19,-.095],[side*.22,.47,-.086],.004,thread);
+ }
+ for(let j=-2;j<=2;j++)box(j*.054,.391,.188,.028,.018,.012,edge,.002,-2);
+shape([[.49,.111,.096],[.512,.141,.121],[.537,.141,.104],[.555,.122,.111],[.59,.104,.095]],0x4b4b3e,-2,22,.88,.109);
+return mesh()
+}
+function headgear(team){
+let fabric=team?0x514635:0x353a33,helmet=team?0x8c7755:0x63684e,strap=team?0x564b3a:0x474637,dark=0x20231f,metal=0x333633;
+shape([[-.164,.075,.075,0,.003],[-.12,.077,.092,0,-.017],[-.099,.082,.103,0,-.018],[-.061,.094,.112,0,-.021],[-.016,.098,.107,0,-.015],[.021,.099,.121,0,-.006],[.062,.098,.106],[.096,.071,.09]],fabric,-2,24,.94,.036);
+shape([[-.114,.064,.065,0,-.06],[-.086,.079,.075,0,-.064],[-.055,.093,.083,0,-.058],[-.036,.093,.092,0,-.055],[-.008,.078,.071,0,-.078]],0x30302b,-2,24,.94,.062);
+
+// 护目镜框沿脸部曲线收窄，鼻梁与下颌分别塑形
+shape([[-.102,.054,.057,0,-.076],[-.077,.081,.066,0,-.073],[-.052,.075,.064,0,-.083],[-.039,.051,.049,0,-.098],[-.021,.028,.03,0,-.123],[.011,.012,.016,0,-.121]],0x322f29,-2,22,.95,.047);
+for(let j of [-1,1]){
+for(let k=0;k<6;k++)seam([j*.017,-.043-k*.012,-.149+k*.004],[j*.083,-.077-k*.007,-.082],.0019,0x494438);
+for(let t=0;t<2;t++){
+let lens=[];
+for(let i=0;i<=18;i++){
+let v=i/18,a=v*1.337,x=j*(.003+.108*sin(a)),z=-(.038+.109*cos(a));
+let hi=.027-.011*v*v,lo=-.004-.031*sin(PI*v*.934);
+lens.push([[x,lo+t*.005,z-t*.0018],[x,hi-t*.005,z-t*.0018],norm([j*sin(a),.165,-cos(a)])])
+}
+for(let i=0;i<18;i++){
+for(let [k,l] of [[i,0],[i+1,0],[i+1,1],[i+1,1],[i,1],[i,0]]){
+let q=lens[k];vertex(q[l],q[2],C(t?0x20252b:0x121312),0,0,t?-4:-3)
+}
+if(!t)seam(lens[i][1],lens[i+1][1],.005,0x171816);
+}
+}
+seam([-.016,.019,-.149],[.016,.019,-.149],.007,dark);
+patchGear(j*.104,-.008,-.012,.029,.035,.179,strap);
+oval(.114*j,-.032,.009,.029,.071,.056,dark,-2);
+patchGear(j*.134,-.026,.006,.026,.083,.08,strap,-3);
+patchGear(j*.145,-.025,.005,.008,.048,.047,metal,-3);
+seam([j*.108,-.04,.009],[j*.074,-.113,-.079],.011,strap);
+seam([j*.052,-.112,-.096],[j*.103,-.059,-.025],.008,metal)
+}
+shape([[.03,.123,.155,0,.004],[.055,.128,.156,0,.006],[.091,.121,.145,0,.009],[.125,.108,.126,0,.014],[.154,.079,.091,0,.018],[.165,.051,.056,0,.019],[.168,.019,.021,0,.018]],helmet,-1,28,.91,.01);
+shape([[.028,.123,.156],[.038,.13,.16],[.048,.127,.158]],strap,-2,26,.91);
+patchGear(0,.041,.143,.161,.093,.039,strap);
+patchGear(0,.043,.165,.119,.047,.024,helmet);
+patchGear(0,.054,-.14,.184,.021,.067,strap);
+turn([0,.095,-.137],0,()=>{
+patchGear(0,0,0,.068,.08,.029,dark,-3);
+box(0,0,-.021,.04,.046,.025,metal,.005,-3);
+for(let j of [-1,1]){box(j*.024,.003,-.022,.007,.051,.018,strap,.002);box(0,j*.019,-.038,.031,.007,.013,0x56564f,.002)}
+},.4);
+for(let j of [-1,1]){
+turn([j*.12,.067,.005],0,()=>{
+box(0,0,0,.026,.039,.141,strap,.006,-3);
+for(let k=0;k<6;k++)box(j*.015,0,-.049+k*.019,.006,.025,.011,dark,.001);
+seam([j*.008,.009,.051],[j*.015,-.087,.034],.006,metal)
+});
+for(let k=0;k<2;k++)seam([j*(.028+k*.024),.164,.02],[j*(.026+k*.022),.143,-.079],.003,strap);
+seam([j*.075,.133,.083],[j*.076,.133,-.05],.006,strap)
+}
+for(let i=0;i<3;i++){
+let h=-.155+.021*i;
+shape([[h,.106,.11,0,-.02],[h+.019,.12,.129,0,-.027],[h+.036,.104,.102,0,-.028]],0x484438,-2,24,.83,.094)
+}
+for(let j of [-1,1]){
+seam([j*.112,.085,-.061],[j*.021,.106,-.149],.004,0x484535);
+seam([j*.113,.076,.063],[j*.075,.142,.053],.004,0x484535);
+patchGear(j*.073,.126,-.052,.056,.041,.064,strap);
+for(let i=0;i<4;i++)tube([j*.141,.065,-.04+.027*i],[j*.147,.065,-.04+.027*i],.005,0x595751,8)
+}
+seam([-.144,-.043,-.016],[-.118,-.061,-.107],.004,dark);
+seam([-.118,-.061,-.107],[-.061,-.081,-.158],.004,dark);
+oval(-.056,-.081,-.157,.022,.012,.013,dark);
+ // 面部、耳罩和颈部护具，头盔与面部保持独立层级
+ let skin=team?0x765843:0x805f45;
+ shape([[-.071,.064,.072,0,-.117],[-.035,.083,.088,0,-.125],[.012,.087,.083,0,-.128],[.061,.071,.064,0,-.117],[.092,.042,.045,0,-.098]],skin,-2,20,.92,.008);
+ for(let j of [-1,1]){
+  oval(j*.101,.008,-.022,.018,.042,.031,skin,-2,12);
+  patchGear(j*.096,.028,-.022,.022,.059,.037,dark,-3);
+ }
+ shape([[-.102,.111,.079,0,.018],[-.082,.139,.097,0,.018],[-.051,.151,.091,0,.012]],strap,-2,16,.84,.01);
+return mesh()
+}
+function limb(kind,team){
+let c=team?0x92826b:0x79795e,k=team?0x615342:0x434738,d=0x292b29;
+if(kind===0){
+shape([[-.111,.042,.049],[.006,.078,.082],[.129,.088,.087],[.337,.079,.082],[.504,.069,.072],[.63,.073,.076],[.717,.064,.068],[.78,.071,.07],[.93,.057,.064],[1.033,.057,.057]],c,-1,16,.89,.083);
+for(let j of [-1,1]){
+patchGear(j*.065,.366,0,.041,.295,.124,k);
+box(j*.088,.391,0,.008,.103,.102,team?0x963b28:0x3a6571,.003,-2);
+for(let i=-1;i<=1;i++)box(j*.094,.382,i*.024,.006,.021,.009,0xaaa288,0,-2)
+}
+}else if(kind===1){
+shape([[-.088,.052,.054],[.05,.062,.067],[.184,.067,.069],[.261,.08,.068],[.385,.07,.062],[.497,.065,.061],[.61,.068,.063],[.785,.056,.056],[.826,.049,.05],[.879,.055,.051],[.951,.045,.047],[1.04,.046,.042]],c,-1,16,.81,.076);
+shape([[.82,.057,.055],[.91,.054,.052],[.96,.052,.052]],k,-2,14,.8);
+patchGear(0,.124,-.051,.085,.243,.052,d,-3)
+}else if(kind===2){
+shape([[-.095,.085,.081],[.021,.101,.111],[.136,.105,.103],[.254,.097,.102],[.36,.098,.101],[.59,.088,.084],[.72,.09,.083],[.83,.078,.082],[.96,.071,.074],[1.07,.069,.067]],c,-1,16,.91,.063);
+shape([[.27,.104,.109],[.326,.106,.108],[.361,.103,.104]],k,-2,16);
+for(let j of [-1,1]){
+patchGear(j*.073,.497,0,.062,.268,.129,c,-1);
+patchGear(j*.09,.406,.003,.051,.093,.133,k)
+}
+}else if(kind===3){
+shape([[-.087,.068,.066],[.08,.081,.08],[.184,.069,.069],[.267,.075,.082],[.321,.069,.081],[.49,.071,.072],[.64,.062,.065],[.695,.069,.062],[.744,.057,.061],[.79,.064,.061],[.893,.052,.059],[1,.051,.057]],c,-1,16,.88,.089);
+patchGear(0,.014,-.064,.132,.282,.082,k);
+patchGear(0,.019,-.104,.092,.197,.027,0x383933,-3);
+for(let i=0;i<3;i++)box(0,-.017+i*.05,-.119,.065,.015,.012,d);
+shape([[.719,.065,.066],[.84,.059,.062],[1.033,.061,.076]],0x403e35,-2)
+}else if(kind===4){
+patchGear(0,-.069,-.047,.142,.047,.284,d,-3);
+shape([[-.056,.071,.144,0,-.05],[-.015,.074,.146,0,-.049],[.016,.069,.128,0,-.042],[.038,.063,.088,0,-.017],[.097,.059,.067]],0x454336,-2,18,.64);
+for(let i=0;i<5;i++)seam([-.043,.017+i*.011,-.112+i*.011],[.043,.023+i*.011,-.108+i*.011],.004,k)
+}else{
+patchGear(0,0,0,.09,.09,.109,0x33322c);
+for(let i=0;i<4;i++){
+let z=-.034+i*.023;
+oval(0,-.016,z,.052,.029,.013,d,-2,10)
+}
+oval(-.033,.009,.019,.024,.031,.059,k,-2,10)
+}
+return mesh()
+}
+const uniforms=[0,1].map(team=>({body:chest(team),helmet:headgear(team),limbs:[0,1,2,3,4,5].map(k=>limb(k,team))}));
+
+
+function jointSpace(root,p,y=0,pitch=0,roll=0){
+let before=basis,result;basis=root;turn(p,y,()=>result=basis,pitch,roll);basis=before;return result
+}
+function frameAt(m,p){return frame(p,m.slice(0,3),m.slice(4,7),m.slice(8,11))}
+function scaled(m,s){
+let r=m.slice();for(let i=0;i<12;i++)r[i]*=s;return r
+}
+function twoBone(a,b,pole,L1,L2){
+let v=sub(b,a),d=max(.0002,hypot(...v)),axis=scale(v,1/d);
+let mid=(L1*L1-L2*L2+d*d)/(2*d),span=sqrt(max(.00012,L1*L1-mid*mid));
+return add(add(a,scale(axis,mid)),scale(norm(sub(pole,scale(axis,dot(axis,pole)))),span))
+}
+function unitPose(b,w,show=false){
+let y=b.face,r=[cos(y),0,sin(y)],z=[-sin(y),0,cos(y)],m=b.walking||0;
+let s=b.sprint||0,phase=b.step,l=sin(phase),duck=b.duck,roll=l*.041*m;
+let action=b.dead>0?'death':(b.y>.2||abs(b.dy)>.35?(b.dy>0?'jump':'fall'):b===player&&throwT>0?'throw':b===player&&reload>0?'reload':b===player&&player.slide>0?'slide':b===player&&aiming?'aim':b.fire>.018?'fire':b===player&&run>.5?'sprint':s>.5?'sprint':duck>.35?'crouch':m>.2?'walk':'idle');
+if(b===player)s=max(s,run);
+if(action==='sprint'){s=max(s,.86);duck*=.34;roll+=.06*sin(clock*7.1)}
+if(action==='aim'){s*=.1;duck*=.18}
+if(action==='crouch'){duck=max(duck,.68);s*=.1}
+if(action==='slide'){duck=.96;s*=.15;roll+=.16}
+if(action==='jump'||action==='fall'){s*=.2;duck=max(duck,.2)}
+if(action==='reload'){s*=.35;duck=max(duck,.1)}
+if(action==='throw'){s*=.38;duck=max(duck,.08)}
+if(action==='death'){duck=max(duck,.86);roll+=.24*sin(clock*4)}
+let posturePitch=action==='sprint'?.105:action==='aim'?-0.035:action==='reload'?.075:action==='throw'?-0.14:action==='jump'?.12:action==='fall'?.22:action==='slide'?.18:0;
+let postureRoll=action==='sprint'?.045*sin(clock*7.1):action==='reload'?.055*sin(clamp((clock-b.reloadAt)/1.47)*TAU):action==='throw'?.08:action==='death'?.28*sin(clock*3.2):0;
+if(b.motionState!==action){b.motionState=action;b.motionStart=clock}
+let targetS=s,targetDuck=duck,targetRoll=roll;
+b.motionS=approach(b.motionS==null?targetS:b.motionS,targetS,18,.016);
+b.motionDuck=approach(b.motionDuck==null?targetDuck:b.motionDuck,targetDuck,18,.016);
+b.motionRoll=approach(b.motionRoll==null?targetRoll:b.motionRoll,targetRoll,18,.016);
+b.motionPitch=approach(b.motionPitch||0,posturePitch,16,.016);
+b.motionPostureRoll=approach(b.motionPostureRoll||0,postureRoll,16,.016);
+s=b.motionS;duck=b.motionDuck;roll=b.motionRoll;
+let breathe=sin((show?time:clock)*2.37+b.id*.6),breath=breathe*(show?.005:.0029);
+let lean=b.strafeLean||0,reaction=clamp(1-(clock-b.last)/.173),hit=b.damageSide||0;
+let h=.921-duck*.489-(.042+abs(l)*.047)*m-s*.046;
+let hip=add(add(position(b),[0,h,0]),scale(r,.029*l*m));
+let base=frame(hip,r,Y,z);
+let body=jointSpace(base,O,.086*m*l+(show?.098:.015),-.092-.213*s-.632*duck+reaction*.148+b.motionPitch,roll+.058*lean-hit*reaction*.132+b.motionPostureRoll);
+let neck=localPoint(body,[0,.552,-.006]);
+let head=jointSpace(body,[0,.696,show?-.076:-.059],show?.059:(-.086*l*m),.038+.132*s+.41*duck+b.aimLift*.74+breath*1.6+b.motionPitch*.18,.029*lean-roll*.66+b.motionPostureRoll*.35);
+let t=clamp((clock-b.reloadAt)/1.47),reloadAmt=ease(.02,.16,t)*(1-ease(.78,.975,t)),out=ease(.16,.399,t)*(1-ease(.44,.635,t));
+let throwPhase=clamp((clock-b.throwAt)/.77),throwing=sin(throwPhase*PI);
+let rec=clamp(b.fire/.066),ready=show?1:0;
+let stock=w.stock*.683,aim=b.aimLift;
+let arc=show?-.635:.059+.093*s+reloadAmt*.23;
+let muzzleAngle=.061+aim-.36*s-.207*ready+.19*reloadAmt+rec*.081-throwing*.27+b.motionPitch*.16;
+let firearm=jointSpace(body,[.122-s*.077-ready*.08,.497-.079*s-.109*ready+breath+rec*.019,-.099-stock+ready*.027+rec*.032],arc,muzzleAngle,.16*s+.04*ready-.63*reloadAmt+.011*m*l);
+let gun=scaled(firearm,show?.661:.637);for(let i=0;i<8;i++)gun[i]*=i<4?.78:.859;
+let pose={hip,neck,head:localPoint(head,O),body,cap:head,gun,gunbase:localPoint(gun,O),magOut:out,slide:rec*.049,phase};
+let dir=norm([b.dx,0,b.dz]),kneeFacing=scale(z,-1),j=0;
+for(let sign of [-1,1]){
+let k=sign===1?'r':'l';
+let shoulder=localPoint(body,[.204*sign,.451,.007]);
+let grip=(show?sign<0:sign>0)?[.014,-.146,-.005]:[-.027,w.parts[3]===1?-.151:-.064,w.holdZ];
+if(sign<0)grip=blend3(grip,[-.055,-.194-out*.34,-.25],ease(.032,.195,t)*(1-ease(.62,.891,t)));
+let palm=localPoint(gun,grip);
+if(sign>0&&throwing>.012)palm=blend3(palm,localPoint(body,[.343,.614+.18*sin(throwPhase*PI*1.4),.217-.832*throwPhase]),throwing);
+let elbow=twoBone(shoulder,palm,add(scale(r,.54*sign),add([0,-.9,0],scale(z,.136))),.318,.301);
+let socket=localPoint(base,[sign*.103,0,0]),cycle=phase+(sign<0?PI:0),lift=pow(max(0,-sin(cycle)),1.45);
+let x=cycle%TAU,front=x<PI?.5-x/PI:-.5+ease(PI,TAU,x);
+let stride=front*m*(.77+s*.163);
+let foot=add(add(position(b),scale(r,sign*(.122+duck*.079+s*.012))),scale(dir,stride));
+foot=add(foot,scale(z,(.096+ready*.048)*sign*(1-m)+duck*sign*.106));
+foot[1]+=.098+lift*m*(.131+.124*s);
+let knee=twoBone(socket,foot,add(kneeFacing,scale(r,sign*(.19+duck*.12))),.451,.438);
+pose[k+'S']=shoulder;pose[k+'E']=elbow;pose[k+'H']=palm;pose[k+'K']=knee;pose[k+'F']=foot;pose[k+'P']=socket;
+pose[k+'Boot']=jointSpace(frame(foot,r,Y,z),O,-.116*sign,-.58*lift*m+.142*cos(cycle)*m,.082*sign*duck)
+}
+return pose
+}
+const bones=['hip','neck','head','lP','rP','lS','rS','lE','rE','lH','rH','lK','rK','lF','rF'];
+const radii=[.146,.117,.147,.112,.112,.097,.097,.071,.071,.048,.048,.073,.073,.091,.091];
+const links=[[0,1],[1,2],[0,2],[0,3],[0,4],[3,4],[1,5],[1,6],[5,6],[5,3],[6,4],[3,6],[4,5],[5,0],[6,0],[5,2],[6,2],[5,7],[6,8],[7,9],[8,10],[3,11],[4,12],[11,13],[12,14]];
+function knockdown(a,source,hs,boom){
+let away=norm([a.x-source.x,0,a.z-source.z]);
+if(boom&&blast)away=norm([a.x-blast.p[0],0,a.z-blast.p[2]]);
+let energy=boom?3.65:hs?2.14:1.62,side=norm(cross(Y,away)),bias=random(-.94,.94);
+let rig=a===player?weapon[0]:botRifles[a.role].w;
+let pose=unitPose(a,rig),pts=bones.map(k=>pose[k]);
+let motion=add([a.vx*.33,0,a.vz*.33],scale(side,bias*.45));
+let old=pts.map((p,i)=>{
+let force=i===2?1.51:i===1||i===5||i===6?1.15:i>10?-.23:.47;
+let v=add(motion,add(scale(away,energy*force),[random(-.34,.34),boom?random(1.12,2.65):random(-.39,.29),random(-.34,.34)]));
+if(i>=7&&i<=10)v=add(v,scale(norm(sub(pose.rS,pose.lS)),(i%2?-1:1)*(i<9?2.62:2.97)));
+if(i>=13)v=add(v,scale(away,-1.16));
+return sub(p,scale(v,1/90))
+});
+let constraints=links.map(([i,j])=>[i,j,hypot(...sub(pts[i],pts[j]))]);
+ let limits=[[3,13,.735],[4,14,.764],[5,9,.433],[6,10,.454],[0,7,.406],[0,8,.403],[0,9,.394],[0,10,.41],[5,8,.465],[6,7,.465],[7,8,.532],[1,7,.342],[1,8,.342],[1,9,.358],[1,10,.35],[2,9,.323],[2,10,.33],[9,10,.429],[11,12,.233],[13,14,.214],[3,14,.597],[4,13,.597]];
+for(let [i,j] of [[7,3],[8,4],[9,3],[10,4]])limits.push([i,j,.243]);
+let gunP=pose.gunbase.slice(),gunV=add(motion,add(scale(away,.86),scale(side,random(-1.8,1.8))));
+a.rag={pts,old,constraints,limits,pose,age:0,gunP,gunV,gspin:random(-2.6,2.6),fallSide:bias<0?-1:1,buffer:0,sounded:false};
+}
+function collideNode(p,old,r){
+if(p[1]<r+.033){
+p[1]=r+.033;
+let dx=(p[0]-old[0])*.68,dz=(p[2]-old[2])*.68;
+old[0]=p[0]-dx;old[2]=p[2]-dz;old[1]=p[1]
+}
+let o=block(p[0],p[2],r,p[1]-r,2*r);
+if(!o)return;
+let dif=[p[0]-o.l+r,o.r+r-p[0],p[2]-o.n+r,o.s+r-p[2],o.h+r-p[1]],q=dif.indexOf(min(...dif));
+let k=[0,0,2,2,1][q];p[k]+=(q===0||q===2?-1:1)*(dif[q]+.001);old[k]=p[k]
+}
+function fallStep(a,dt){
+let rg=a.rag;if(!rg||rg.age>1.84)return;
+let {pts,old,constraints}=rg,h=1/90;
+rg.buffer+=dt;
+while(rg.buffer>=h){
+rg.buffer-=h;rg.age+=h;
+for(let i=0;i<pts.length;i++){
+let p=pts[i],o=old[i];
+for(let k=0;k<3;k++){
+let delta=clamp((p[k]-o[k])*(rg.age>.77?.958:.993),-.064,.064);
+o[k]=p[k];p[k]+=delta
+}
+p[1]-=h*h*12.45
+}
+for(let j=0;j<6;j++){
+for(let [i,k,L] of constraints){
+let p=pts[i],q=pts[k],x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2],len=sqrt(x*x+y*y+z*z)||.001;
+let f=(len-L)/len*.496;x*=f;y*=f;z*=f;p[0]+=x;p[1]+=y;p[2]+=z;q[0]-=x;q[1]-=y;q[2]-=z
+}
+ for(let [i,k,minL] of rg.limits){
+let p=pts[i],q=pts[k],x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2],L=sqrt(x*x+y*y+z*z)||.001;
+if(L>=minL)continue;let f=(L-minL)/L*.347;x*=f;y*=f;z*=f;p[0]+=x;p[1]+=y;p[2]+=z;q[0]-=x;q[1]-=y;q[2]-=z
+}
+for(let i=0;i<pts.length;i++)collideNode(pts[i],old[i],radii[i])
+}
+if(!rg.sounded&&pts[0][1]<.22){
+rg.sounded=true;spatial('drop',add(pts[0],[0,.21,0]),.56,9,.12);spatial('cloth',pts[1],.34,9,.08,.044)
+}
+rg.gunV[1]-=12*h;let prev=rg.gunP.slice();rg.gunP=add(prev,scale(rg.gunV,h));
+if(rg.gunP[1]<.107){
+if(rg.gunV[1]<-1.3)spatial('catch',rg.gunP,.31,9,.12);
+rg.gunP[1]=.107;rg.gunV=scale(rg.gunV,.47);rg.gunV[1]*=-.48
+}
+if(block(rg.gunP[0],rg.gunP[2],.092,rg.gunP[1]-.087,.17)){rg.gunP=prev;rg.gunV[0]*=-.21;rg.gunV[2]*=-.21}
+}
+}
+function unitDown(b){
+let {pose,pts,age,gunP,gunV,gspin,fallSide}=b.rag;
+for(let i=0;i<bones.length;i++)pose[bones[i]]=pts[i];
+let y=norm(sub(pose.neck,pose.hip)),z=norm(cross(sub(pose.rS,pose.lS),y)),r=cross(y,z);
+pose.body=frame(pose.hip,r,y,z);
+pose.cap=jointSpace(frame(pose.head,r,y,z),O,.42*fallSide*ease(.11,.62,age),.027,.12*fallSide);
+let factor=ease(.05,.483,age);
+pose.gun=scaled(jointSpace(frame(gunP),O,-b.face+factor*gspin,-.22*(1-factor),factor*PI*.5*fallSide),.67);
+pose.magOut=pose.slide=0;
+for(let k of ['l','r']){
+let axis=norm(sub(pose[k+'K'],pose[k+'F'])),sZ=norm(cross(r,axis));
+pose[k+'Boot']=jointSpace(frame(pose[k+'F'],cross(axis,sZ),axis,sZ),O,k==='l'?-.29:.29,.31)
+}
+return pose
+}
+function renderUnit(b,studio=null){
+let show=!!studio,kit=studio||(b===player?{w:weapon[0],body:guns[0],bolt:slides[0],mag:mags[0]}:botRifles[b.role]),dead=b.dead>0;
+if(!show){
+let off=sub(position(b),cam);
+let depth=dot(off,camF);
+if(depth< -1.21||abs(dot(off,camR))>max(0,depth)*W/(2*focal)+2.37||dead&&!b.rag)return;
+}
+let pose=dead?unitDown(b):unitPose(b,kit.w,show),rig=uniforms[b.team],parts=rig.limbs;
+let [body,gun]=[pose.body,pose.gun],r=Array.from(body.slice(0,3));
+draw(rig.body,body);draw(rig.helmet,pose.cap);
+draw(kit.body,gun);draw(kit.bolt,jointSpace(gun,[0,0,pose.slide]));
+if(pose.magOut<.87)draw(kit.mag,jointSpace(gun,[0,-.049-.41*pose.magOut,-.26],0,.113));
+for(let k of ['l','r']){
+let q=pose[k+'S'],e=pose[k+'E'],h=pose[k+'H'],p=pose[k+'P'],knee=pose[k+'K'],f=pose[k+'F'];
+drawBone(parts[0],q,e,r);drawBone(parts[1],e,h,r);
+draw(parts[5],frameAt(dead?body:gun,h));
+drawBone(parts[2],p,knee,r);drawBone(parts[3],knee,f,r);draw(parts[4],pose[k+'Boot'])
+}
+if(!dead&&!show&&b.fire>.019){
+let m=kit.w.muzzle;
+let tmp=basis;basis=gun;
+tube([0,0,-m],[0,0,-m-.195],.093,0xffb658,8,.006,2);
+tube([0,0,-m-.036],[0,0,-m-.164],.075,0xffeed9,7,.003,2);basis=tmp
+}
+}
+function drawBone(part,from,to,right){
+let axis=norm(sub(to,from)),ref=abs(dot(axis,right))>.975?Z:scale(right,-1);
+segment(part,from,to,ref)
+}
+function studioModel(k,yaw,center,team=0){
+let model={team,id:0,face:yaw,x:center[0],y:center[1],z:center[2],walking:0,sprint:0,step:0,duck:0,dx:0,dz:0,aimLift:0,fire:0,dead:0,last:-99,reloadAt:-99,throwAt:-99,damageSide:0};
+renderUnit(model,k)
+}
+
+// 对局模拟
+
+// 武器平台、配件与有效属性。所有数值使用游戏内单位。
+const platforms=[
+['M4A1','突击步枪','全自动',30,680,29,.011,1.76,32,1,1,1,.77,1.01,0x9a8e71],
+['MP5A3','冲锋枪','全自动',30,800,23,.013,1.42,17,.77,1.13,1.29,.63,.756,0x526465],
+['M14 EBR','精确步枪','半自动',20,700,57,.014,1.97,49,1.7,.94,.85,.857,1.205,0x886e53],
+['Benelli M4','霰弹枪','半自动',7,120,16,.066,2.16,10,2.06,.966,.93,.72,.966,0x756857],
+['M249 SAW','轻机枪','全自动',100,750,32,.016,3.16,39,1.14,.82,.65,.89,1.19,0x686c53],
+['M24 SWS','狙击步枪','栓动',5,55,112,.034,2.38,64,2.84,.87,.61,.794,1.39,0x787c6b]
+].map(([id,type,mode,cap,rpm,damage,spread,reload,range,kick,move,aim,front,length,tone],i)=>({id,type,mode,cap,rpm,damage,spread,reload,range,kick,move,aim,front,length,tone,i,rate:60/rpm,name:id+'  '+type,pellets:i===3?9:1}));
+const slots=[
+['瞄具',['机械瞄具','轻量化开放瞄具'],['微型红点','1.5× 放大，开镜稍慢'],['战术光镜','3× 放大，开镜较慢'],['远距光镜','6× 放大，开镜最慢']],
+['枪口',['标准枪口','均衡声浪和枪口焰'],['消音器','降低枪声与火光，射程 −7%'],['制退器','后坐 −22%，开镜 −5%'],['聚束器','散布 −20%，射程 +5%']],
+['枪管',['标准枪管','原厂长度'],['短枪管','机动 +8%，射程 −17%'],['重型枪管','控枪更稳，机动 −7%'],['长枪管','射程 +25%，开镜 −12%']],
+['下挂',['无下挂','保留护木'],['垂直握把','后坐 −17%，机动 −4%'],['斜握把','开镜 +12%，后坐 +5%'],['轻型止手器','散布 −12%，开镜 −3%']],
+['弹匣',['标准弹匣','原厂容量'],['快速弹匣','装填时间 −23%，容量 −15%'],['扩容弹匣','容量 +40%，装填时间 +16%'],['加长弹匣','容量 +65%，机动 −9%']],
+['枪托',['标准枪托','均衡性能'],['轻型枪托','机动 +8%，后坐 +12%'],['稳定枪托','后坐 −16%，开镜 −9%'],['近战枪托','开镜 +14%，散布 +8%']],
+['战术',['无外挂','标准机匣'],['激光模块','腰射散布 −26%'],['平衡配重','后坐 −10%，机动 −3%'],['轻量护轨','开镜 +8%，机动 +3%']]
+];
+const preset=i=>[i===5?3:i===2?2:i===3?0:1,0,0,0,0,0,0];
+let kits=platforms.map((_,i)=>preset(i)),chosen=0,lab=false,slot=0,draft=0,builds=[],previewKit=null,angle=1.4,elev=-.15,viewScale=1,drag=null;
+try{
+let data=JSON.parse(localStorage.getItem('tide.armory.1')||'null');
+if(data&&platforms[data.index]&&data.sets.length===platforms.length&&data.sets.every(a=>a.length===7&&a.every(i=>Number.isInteger(i)&&i>=0&&i<4)&&a.filter(Boolean).length<=5)){chosen=data.index;kits=data.sets}
+}catch{}
+function tune(i,parts){
+let w={...platforms[i],parts:parts.slice()},[lens,tip,barrel,grip,mag,stock,rail]=parts;
+w.zoom=[1.24,1.52,3,6][lens];w.suppressed=tip===1;
+w.aim*=[1,.965,.845,.715][lens]*[1,1,.95,1][tip]*[1,1.09,.88,.88][barrel]*[1,.97,1.12,.97][grip]*[1,1.04,.94,.86][mag]*[1,1.05,.91,1.14][stock]*(rail===3?1.08:1);
+w.move*=[1,1.08,.93,.96][barrel]*(grip===1?.96:1)*[1,1,.97,.91][mag]*[1,1.08,.955,1][stock]*[1,1,.97,1.03][rail];
+w.range*= [1,.93,1,1.05][tip]*[1,.83,1.12,1.25][barrel];
+w.kick*=(tip===2?.78:1)*[1,1.1,.82,.94][barrel]*[1,.83,1.05,1][grip]*[1,1.12,.84,1][stock]*(rail===2?.9:1);
+w.spread*=(tip===3?.8:1)*(stock===3?1.08:1)*(grip===3?.88:1)*(barrel===2?.87:1);
+w.hip=rail===1?.74:1;w.cap=round(w.cap*[1,.85,1.4,1.65][mag]);w.reload*=[1,.77,1.16,1.26][mag];
+w.length+=[0,-.092,.051,.159][barrel];w.front=min(w.front+(barrel===1?-.046:0),w.length-.068);w.muzzle=w.length+[.02,.193,.066,.064][tip];
+w.stock=[.436,.362,.482,.307][stock]-(i===1?.067:0);w.holdZ=-(min(w.front-.094,i===1?.477:.551));
+return w
+}
+const pistol={id:'Beretta M9',name:'Beretta M9  战术手枪',type:'战术手枪',mode:'半自动',cap:15,rate:.182,damage:39,spread:.017,reload:1.12,range:22,move:1.085,kick:1.8,aim:1.23,zoom:1.3,hip:1,pellets:1,i:6,parts:[0,0,0,0,0,0,0]};
+const weapon=[tune(chosen,kits[chosen]),pistol];
+function makePlatform(w){
+let [optic,tip,barrel,grip,mag,stock,rail]=w.parts,i=w.i,L=w.length,F=w.front;
+const body=w.tone,metal=0x30383f,edge=0x525a5c,dark=0x171d21,rubber=0x202327,brass=0xc7a064;
+const accent=[0xcc9746,0x3ca594,0xb37145,0xb46942,0xaa9b5b,0xd1b266][i];
+function rod(z,end,r,c,detail=14,r2=r,y=0){tube([0,y,z],[0,y,end],r,c,detail,r2)}
+function screws(x,y,z,r=.006){for(let s of [-1,1]){
+tube([s*x,y,z],[s*(x+.005),y,z],r,edge,8);tube([s*(x+.0051),y,z],[s*(x+.0056),y,z],r*.55,dark,6)
+}}
+// 枪托、缓冲管、扳机和握把
+let tail=w.stock,solidButt=(stock===2||(!stock&&[2,4,5].includes(i)));
+rod(.052,tail-.034,.051,metal,12);rod(.104,.13,.063,dark);
+for(let j=0;j<5;j++)rod(.131+j*.016,.139+j*.016,.053,edge);
+if(solidButt){
+box(0,-.019,(tail+.116)/2,.142,.174,tail-.116,body,.032);
+box(0,.069,tail-.118,.144,.051,.216,dark,.016);
+for(let j of [-1,1])box(j*.069,-.034,tail-.116,.013,.058,.16,metal,.008)
+}else{
+box(0,.028,tail-.079,.126,.085,.154,stock===1?metal:body,.019);
+tube([0,-.104,tail-.068],[0,-.02,.149],.029,metal,8);
+box(0,-.049,tail-.033,.112,.215,.07,body,.019)
+}
+box(0,-.036,tail,.119,.237,.044,rubber,.014);
+for(let n=-4;n<=4;n++)box(0,-.037+n*.022,tail+.022,.095,.006,.006,edge);
+turn([0,-.158,.008],0,()=>{
+box(0,0,0,.094,.24,.111,dark,.021);
+for(let n=0;n<8;n++)box(0,-.082+n*.022,-.006,.097,.009,.114,metal,.004);
+box(0,-.12,0,.101,.026,.134,rubber,.006)
+},-.295);
+box(0,-.155,-.112,.036,.021,.17,metal,.005);box(0,-.126,-.185,.041,.081,.025,metal,.005);
+tube([0,-.071,-.115],[0,-.128,-.092],.01,edge,7);
+// 上下机匣、铭牌、保险、抛壳窗
+let width=[.174,.149,.169,.172,.191,.17][i],side=width/2;
+box(0,-.023,-.155,width-.007,.138,.51,metal,.018);
+box(0,.026,-.149,width,.117,.49,body,.014);
+box(0,-.06,-.272,width-.016,.119,.209,i===1?dark:body,.017);
+box(0,.009,.093,width-.012,.118,.056,dark,.012);
+box(0,.061,.087,width-.029,.038,.097,metal,.008);
+for(let j of [-1,1]){
+let x=j*side;
+box(x,.037,-.144,.008,.039,.177,dark,.003);
+box(x,.049,-.14,.012,.008,.166,edge,.002);
+box(x,.023,-.145,.013,.012,.141,metal,.003);
+box(x,-.012,-.305,.008,.053,.112,metal,.003);
+sign(26+i,x+j*.006,-.01,-.305,.094,.025,0xf2dfb8,j*PI/2);
+tube([x,-.04,-.037],[x+j*.009,-.04,-.037],.021,dark,10);
+turn([x+j*.012,-.039,-.059],0,()=>box(0,0,0,.015,.016,.062,edge,.005),.33);
+box(x,.035,.045,.006,.044,.008,accent);
+for(let n=0;n<6;n++)box(x,-.07,-.24-n*.018,.004,.03,.006,edge);
+for(let n=0;n<3;n++)box(x,.014,.013-n*.012,.003,.028,.004,dark)
+}
+for(let z of [-.366,-.259,-.027,.064])screws(side,.058,z);
+screws(side,-.039,-.163,.009);screws(side,-.033,.05,.007);
+// 护木、散热孔和导轨
+let len=F-.365,mid=-(F+.365)*.5,hw=i===4?.089:i===1?.064:.074;
+box(0,0,mid,hw*2,.135,len,i===1||i===2?body:metal,.016);
+box(0,-.063,mid,hw*1.78,.026,len-.01,dark,.005);
+for(let k=0;k<floor((len-.015)/.051);k++){
+let z=-.397-.051*k;
+for(let j of [-1,1]){
+box(j*hw,.024,z,.009,.031,.039,dark,.006);
+box(j*hw,-.026,z,.009,.017,.035,0x111618,.004);
+box(j*hw,.006,z,.006,.004,.03,edge)
+}
+if(i===3||i===4)box(0,-.032,z,hw*2+.017,.102,.015,body,.004)
+}
+for(let z of [-.379,-F+.024])box(0,.002,z,hw*2+.015,.153,.032,body,.008);
+let frontRail=i===5?.414:F;
+box(0,.081,(.06-frontRail)/2,.099,.022,frontRail+.06,dark,.004);
+for(let z=.044;z> -frontRail+.009;z-=.024)box(0,.097,z,.109,.014,.014,metal,.003);
+let bore=i===3?.053:barrel===2||i===5?.039:.026;
+rod(-F,-L,bore,metal,16);
+if(i===3)rod(-F,-L+.101,.031,edge,12,.031,-.065);
+if(i===4||i===5){
+for(let j of [-1,1]){
+tube([.056*j,-.061,-F+.08],[.063*j,-.086,-F-.208],.017,dark,8);
+box(.063*j,-.082,-F-.212,.04,.044,.041,rubber,.007)
+}
+}
+if(i===2||i===5)for(let n=0;n<7;n++)rod(-F-.013*n,-F-.013*n-.007,bore+.005,edge);
+let radius=tip===1?.062:tip===2?.047:bore+.012;
+rod(-L+.052,-w.muzzle,radius,tip===1?0x2d3234:dark,16);
+rod(-L+.055,-L+.033,radius+.005,edge);
+if(tip===1)for(let n=0;n<6;n++)rod(-L-.02*n,-L-.02*n-.007,radius+.002,metal);
+else for(let n=0;n<3;n++)box(0,radius*.66,-w.muzzle+.017+n*.019,radius*1.73,.009,.008,edge,.003);
+rod(-w.muzzle,-w.muzzle-.002,radius*.58,0x07090b);
+// 模块化挂载
+if(grip){
+turn([0,-.104,w.holdZ],0,()=>{
+let h=grip===1?.168:grip===2?.106:.053;
+box(0,-h/2,0,.082,h,.081,dark,.016);
+for(let k=0;k<floor(h/.025);k++)box(0,-.018-k*.025,0,.089,.012,.088,metal,.005)
+},grip===2?-.68:.076);
+box(0,-.083,w.holdZ,.104,.039,.153,metal,.008)
+}
+if(rail){
+let z=-F+.107;
+if(rail===1){
+box(-hw-.026,.004,z,.074,.086,.153,0x554e3e,.011);
+tube([-hw-.027,.008,z-.079],[-hw-.027,.008,z-.094],.024,dark,10);
+tube([-hw-.027,.008,z-.094],[-hw-.027,.008,z-.095],.013,0xf23a23,10,.013,2);
+box(-hw-.064,.003,z,.004,.017,.038,accent)
+}else for(let j of [-1,1]){
+for(let n=0;n<7;n++)box(j*(hw+.003),0,z-.071+.021*n,.023,.08,.014,rail===2?dark:0xbdb59e,.004)
+}
+}
+if(optic<2){
+box(0,.123,-F+.042,.064,.119,.046,dark,.011);
+box(0,.18,-F+.041,.013,.031,.021,metal,.003);
+box(0,.183,-F+.028,.008,.013,.007,0xffba58,0,2);
+if(!optic){
+box(0,.126,-.058,.137,.044,.065,metal,.01);
+for(let j of [-1,1]){box(j*.041,.165,-.043,.034,.052,.041,dark,.007);box(j*.038,.176,-.021,.011,.011,.003,0xd6e0af,0,2)}
+}else{
+sight(.109,-.118,.068,.137);
+for(let j of [-1,1]){
+tube([j*.063,.136,-.116],[j*.086,.136,-.116],.023,metal,12);
+tube([j*.086,.136,-.116],[j*.088,.136,-.116],.015,dark,9)
+}
+box(0,.113,-.01,.073,.014,.017,accent,.002)
+}
+}else{
+let a=optic===3?.37:.282;
+box(0,.12,-.14,.125,.034,.229,metal,.007);
+rod(.017,-a,.063,metal,18,.063,.205);
+rod(-a+.048,-a-.053,.064,dark,20,optic===3?.105:.086,.205);
+for(let z of [-.08,-.216]){
+box(0,.157,z,.106,.087,.036,edge,.006);
+rod(z+.025,z-.025,.074,dark,16,.074,.205)
+}
+rod(.061,-.038,.081,dark,20,.081,.205);
+for(let n=0;n<5;n++)rod(.051-n*.012,.046-n*.012,.083,edge,20,.083,.205);
+rod(.061,.064,.065,0x142e3a,24,.065,.205);
+tube([0,.24,-.139],[0,.312,-.139],.048,metal,12);
+tube([0,.293,-.139],[0,.314,-.139],.052,dark,14);
+tube([-.052,.203,-.139],[-.102,.203,-.139],.04,metal,12)
+}
+if(i===5)tube([.058,.04,-.052],[.179,-.044,-.021],.015,metal,9);
+// 防滑刻纹、固定销、背带环和检修标记
+for(let j of [-1,1]){
+let x=side*j;
+for(let k=0;k<3;k++){
+tube([x,.013,-.064-k*.017],[x+j*.004,.013,-.064-k*.017],.0047,k?0x64675e:0x9b3724,7);
+box(x+j*.002,-.014,-.218+k*.023,.006,.011,.018,k===2?0x7c3021:0x575f60)
+}
+tube([x,-.013,-.1],[x+j*.011,-.013,-.1],.011,0x151a1c,10);
+box(j*.077,.011,.086,.038,.023,.02,dark,.004);
+for(let n=0;n<4;n++){
+box(j*.074,.042,.031+n*.013,.039,.041,.005,metal,.002)
+}
+turn([x,-.034,.053],PI*.5,()=>scopeRing(-.009,.009,0,.019,.011,edge,16));
+turn([j*.062,.017,tail-.081],PI*.5,()=>scopeRing(-.01,.01,0,.021,.012,metal,16));
+for(let k=0;k<3;k++)box(j*.077,-.072,-.316+k*.046,.009,.067,.011,metal,.004)
+}
+for(let k=0;k<9;k++)box(0,.097,-.093-k*.025,.07,.003,.009,0x555951,.001);
+box(0,.078,.077,.145,.014,.088,0x242726,.003);
+box(0,.079,.108,.177,.012,.028,dark,.003);
+for(let j of [-1,1]){
+tube([j*.048,.036,.119],[j*.048,.036,.126],.013,edge,10);
+tube([j*.048,.036,.124],[j*.048,.036,.128],.007,dark,6);
+box(j*.048,.036,.128,.013,.002,.002,0x42433f)
+}
+for(let i=0;i<5;i++)rod(.113+i*.004,.115+i*.004,.066,i%2?dark:metal,24);
+if(i===4||i===2){
+turn([0,-.079,-F+.074],0,()=>{
+for(let j of [-1,1])tube([.043*j,0,0],[.067*j,-.031,.249],.013,0x171a19,12)
+},.087)
+}
+ // 各现实型号的独立结构层。坐标沿枪膛轴线，枪口方向为负 Z。
+ if(i===0){
+  // M4A1 平顶机匣、右侧抛壳窗、前准星和枪口防跳器
+  for(let z=.025;z>-.32;z-=.028)box(0,.151,z,.106,.018,.014,metal,.003);
+  box(side+.008,.025,-.206,.011,.061,.167,dark,.003);box(side+.014,.026,-.206,.007,.044,.132,edge,.002);
+  box(side+.018,.016,-.214,.006,.025,.081,accent,.002);
+  box(0,.048,-.273,.035,.128,.067,dark,.006);box(0,.111,-.273,.055,.018,.069,metal,.003);
+  tube([0,.111,-.307],[0,.111,-.346],.014,edge,10);box(0,.153,.075,.132,.023,.078,metal,.004);
+ }else if(i===1){
+  // MP5A3 上方 cocking tube、鼓形照门和冲压机匣加强筋
+  tube([0,.107,-.215],[0,.107,-F+.045],.026,dark,14);tube([0,.107,-.195],[0,.107,-.247],.034,metal,14);
+  box(0,.135,-.235,.093,.031,.061,edge,.006);
+  for(let z=-.114;z>-.405;z-=.052)box(0,.076,z,.155,.018,.026,edge,.004);
+  turn([0,.168,-.042],0,()=>{tube([-.031,0,0],[.031,0,0],.018,metal,12);box(0,.012,0,.014,.032,.052,dark,.003)});
+ }else if(i===2){
+  // M14 EBR 长机匣、镜架和折叠两脚架
+  box(0,.113,-.205,.193,.046,.312,edge,.009);
+  for(let z=-.071;z>-.34;z-=.045)box(0,.141,z,.157,.018,.025,metal,.004);
+  tube([0,.157,-.14],[0,.157,-.355],.016,dark,10);box(0,.159,-.052,.121,.038,.22,metal,.006);
+  for(let j of [-1,1]){tube([j*.052,-.045,-F+.054],[j*.084,-.212,-F-.17],.012,dark,10);box(j*.084,-.22,-F-.18,.027,.04,.055,rubber,.004)}
+ }else if(i===3){
+  // Benelli M4 泵动护木、下方管式弹仓和热防护孔
+  for(let z=-.36;z> -F+.03;z-=.052){box(0,-.067,z,.166,.018,.031,dark,.004);box(0,-.045,z,.153,.011,.019,edge,.002)}
+  tube([0,-.12,-.342],[0,-.12,-L+.07],.028,metal,14);tube([0,-.12,-.347],[0,-.12,-.369],.035,dark,14);
+  box(0,.095,-.243,.192,.019,.036,metal,.003);
+ }else if(i===4){
+  // M249 供弹盖、弹链导槽和可折叠两脚架
+  box(0,.141,-.18,.215,.052,.286,metal,.012);
+  for(let z=-.08;z>-.34;z-=.045)box(0,.171,z,.173,.014,.027,edge,.003);
+  box(0,-.11,-.128,.216,.027,.19,dark,.006);
+  for(let j of [-1,1]){tube([j*.066,-.097,-F+.07],[j*.112,-.285,-F-.18],.014,dark,10);box(j*.112,-.291,-F-.18,.033,.044,.063,rubber,.004)}
+ }else if(i===5){
+  // M24 SWS 枪托贴腮、枪栓手柄、镜架和折叠脚架
+  box(0,.15,.09,.173,.073,.217,body,.012);box(side+.012,.054,-.18,.012,.048,.159,metal,.003);
+  tube([side+.014,.052,-.137],[side+.073,.021,-.137],.013,metal,10);tube([0,.161,-.11],[0,.161,-.33],.014,dark,10);
+  for(let j of [-1,1]){tube([j*.055,-.06,-F+.05],[j*.09,-.247,-F-.16],.011,dark,10);box(j*.09,-.254,-F-.17,.026,.035,.051,rubber,.003)}
+ }
+ let bodyMesh=mesh();
+// 独立运动的枪机与弹匣
+box(-side-.009,.038,-.169,.017,.023,.095,edge,.004);
+box(-side-.023,.036,-.155,.038,.029,.029,dark,.006);
+box(-side-.045,.036,-.155,.014,.021,.023,accent,.004);
+if(i===5)tube([.169,-.044,-.021],[.194,-.05,-.012],.028,dark,8);
+let boltMesh=mesh(),h=[.222,.269,.17,.203,.214,.118][i]*[1,.84,1.2,1.36][mag],mw=i===4?.225:i===1?.076:.105,md=i===1?.106:i===4?.187:.151;
+box(0,-h/2,0,mw,h,md,i===4?0x545442:metal,.012);
+for(let j of [-1,1])for(let k=-1;k<=1;k++)box(j*mw*.5,-h*.5,k*md*.27,.012,h*.72,.014,dark,.003);
+box(0,-h,0,mw+.014,.028,md+.014,mag===1?0x99774b:dark,.006);
+if(mag>=2||i===4)box(0,-h+.042,0,mw+.005,.036,md+.008,0x696754,.003);
+if(i===4)for(let n=0;n<5;n++)tube([-.113,-.065+.013*n,-.073],[-.113,-.065+.013*n,.047],.008,brass,9);
+return {body:bodyMesh,bolt:boltMesh,mag:mesh(),w}
+}
+function releaseKit(k){
+if(!k)return;
+for(let model of [k.body,k.bolt,k.mag]){gl.deleteVertexArray(model.vao);gl.deleteBuffer(model.vbo)}
+}
+let liveKit=null;
+function equipKit(){
+releaseKit(liveKit);
+liveKit=makePlatform(tune(chosen,kits[chosen]));weapon[0]=liveKit.w;
+guns[0]=liveKit.body;slides[0]=liveKit.bolt;mags[0]=liveKit.mag
+}
+equipKit();
+const squadKits=[0,1,2,4].map(i=>makePlatform(tune(i,preset(i))));
+const botRifles=[squadKits[0],squadKits[1],squadKits[2],squadKits[3],squadKits[0],squadKits[1]];
+const names=['你','海隼','白鸥','远山','扳手','雨燕','蝰蛇','沙砾','狂鲨','火花','夜枭','赤狐'];
+const blue='#50daff',red='#ff6262',amber='#ffca4a',sideColor=t=>t===0?blue:t===1?red:'#fff';
+let mode='menu',time=0,clock=0,actors=[],player,scores=[0,0],sec=1,frags=[],effects=[],feed=[],flash=0,hit=0,lethal=false,head=false,toast='',toastTime=0,damager=0,damagePulse=0,recoil=0,ads=0,bob=0,speed=0,run=0,sway=0,zoom=1,swap=0,current=0,mag=[30,12],reload=0,grenade=0,throwT=0,deadBy='',dragAim=false;
+let pointsEarned=0,chain=0,chainT=0,streak=0,bestStreak=0,scoreNotices=[],killTime=0,killCard=null,hitDmg=0,hitAt=-1;
+let held={},pressed=false,aiming=false,latched=false;
+let rise=0,drift=0,roundsFired=0,lastShot=-10,gunTwist=0,lurch=0,walked=0,heartAt=0,lastTag=-1,sightIn=false;
+let brass=[],dust=[],scars=[],blast=null,whiz=-1,markLife=.16,impactDir=1;
+const ease=(a,b,x)=>{let s=clamp((x-a)/(b-a));return s*s*(3-2*s)};
+const blend3=(a,b,t)=>add(scale(a,1-t),scale(b,t));
+function localPoint(m,p){return [0,1,2].map(i=>m[12+i]+p[0]*m[i]+p[1]*m[i+4]+p[2]*m[i+8])}
+function segment(model,a,b,right){
+let y=sub(b,a),ny=norm(y),z=norm(cross(right,ny)),x=cross(ny,z);draw(model,frame(a,x,y,z))
+}
+const position=a=>[a.x,a.y,a.z],eyeOf=a=>[a.x,a.y+a.height,a.z],range=(a,b)=>hypot(a.x-b.x,a.z-b.z);
+function block(x,z,r,y=0,h=1.86){
+for(let o of walls)if(!o.broken&&o.h>y+.01&&o.b<y+h&&x+r>o.l&&x-r<o.r&&z+r>o.n&&z-r<o.s)return o;
+return null
+}
+function move(a,dx,dz,dt){
+let h=a.height+.18,r=.365;
+let x=clamp(a.x+dx,-23.51,23.51),z=clamp(a.z+dz,-29.6,29.6);
+function canStep(nx,nz){
+ let hit=block(nx,nz,r,a.y,h);
+ if(!hit)return true;
+ let rise=hit.h-a.y;
+ if(rise>.02&&rise<=.82&&!block(nx,nz,r,hit.h+.025,h)){
+  a.y=hit.h;a.dy=0;return true
+ }
+ return false
+}
+if(canStep(x,a.z))a.x=x;
+if(canStep(a.x,z))a.z=z;
+if(a.y>0||a.dy>0){
+a.dy-=19*dt;
+let ny=a.y+a.dy*dt,o=block(a.x,a.z,r,ny,h);
+if(o&&a.dy<=0){ny=o.h;a.dy=0}
+if(o&&a.dy>0){ny=o.b-h-.01;a.dy=0}
+if(ny<=0){ny=0;a.dy=0}a.y=ny
+}
+}
+function rayWall(p,d,end){
+let ix=1/(d[0]||1e-8),iy=1/(d[1]||1e-8),iz=1/(d[2]||1e-8);
+if(iy<0)end=min(end,-p[1]*iy);
+for(let o of walls){
+if(o.broken)continue;
+let x1=(o.l-p[0])*ix,x2=(o.r-p[0])*ix,z1=(o.n-p[2])*iz,z2=(o.s-p[2])*iz;
+let a=max(min(x1,x2),min(z1,z2),0),b=min(max(x1,x2),max(z1,z2));
+if(a>b||a>end)continue;
+let y1=(o.b-p[1])*iy,y2=(o.h-p[1])*iy;
+a=max(a,min(y1,y2));b=min(b,max(y1,y2));if(a<=b)end=min(a,end)
+}return end
+}
+function clear(a,b){let v=sub(b,a),s=hypot(...v);return s<.02||rayWall(a,scale(v,1/s),s)>=s-.01}
+function sphere(p,d,c,r){
+let v=sub(c,p),t=dot(v,d),q=r*r-dot(v,v)+t*t;return q<0||t<0?1e4:t-sqrt(q)
+}
+let grid=[],nx=i=>i%48-23.5,nz=i=>floor(i/48)-29.5,cell=(x,z)=>clamp(floor(x+24),0,47)+48*clamp(floor(z+30),0,59);
+for(let i=0;i<2880;i++)grid[i]=block(nx(i),nz(i),.43)?null:[];
+for(let i=0;i<2880;i++)if(grid[i])for(let j of [1,-1,48,-48,47,-47,49,-49]){
+let n=i+j;if(!grid[n]||abs(nx(i)-nx(n))>1)continue;
+if(abs(j)===47||abs(j)===49){
+if(!grid[cell(nx(i),nz(n))]||!grid[cell(nx(n),nz(i))])continue
+}
+grid[i].push(n)
+}
+for(let p of points){
+let g=cell(p.x,p.z),queue=[g];p.cost=Array(2880).fill(999);p.cost[g]=0;
+for(let i=0;i<queue.length;i++){
+let a=queue[i];for(let n of grid[a])if(p.cost[n]>p.cost[a]+1){p.cost[n]=p.cost[a]+1;queue.push(n)}
+}
+}
+const danger=[new Float32Array(2880),new Float32Array(2880)],teamFuse=[0,0];
+function layerKey(p){return p?`${round((p.x||0)*10)}:${round((p.z||0)*10)}:${round((p.y||0)*10)}`:''}
+function buildLayerRoute(a,goal){
+ let targetY=goal?.y||0;if(abs(targetY-a.y)<.62)return null;
+ let up=targetY>a.y,best=null,score=1e9;
+ for(let stair of navStairs){
+  let from=up?stair.bottom:stair.top,to=up?stair.top:stair.bottom;
+  let v=hypot(a.x-from.x,a.z-from.z)+hypot(goal.x-to.x,goal.z-to.z);
+  if(v<score){score=v;best=stair}
+ }
+ if(!best)return null;
+ let out=[],s=best,dir=s.dir;
+ if(up){
+  out.push({...s.bottom});
+  for(let i=0;i<s.steps;i++)out.push({x:s.bottom.x+dir[0]*i*s.stepDepth,z:s.bottom.z+dir[1]*i*s.stepDepth,y:(i+1)*s.stepHeight});
+  out.push({x:goal.x,z:goal.z,y:targetY});
+ }else{
+  out.push({...s.top});
+  for(let i=s.steps-1;i>=0;i--)out.push({x:s.bottom.x+dir[0]*i*s.stepDepth,z:s.bottom.z+dir[1]*i*s.stepDepth,y:(i+1)*s.stepHeight});
+  out.push({x:goal.x,z:goal.z,y:targetY});
+ }
+ return out;
+}
+function layerWaypoint(a,goal){
+ let targetY=goal?.y||0,needs=abs(targetY-a.y)>.62||a.nav3?.length;
+ if(!needs)return null;
+ let key=layerKey(goal);
+ if(a.nav3Key!==key||!a.nav3?.length){a.nav3=buildLayerRoute(a,goal)||[];a.nav3Key=key}
+ while(a.nav3.length){let q=a.nav3[0];if(range(a,q)<.56&&abs(a.y-(q.y||0))<.62)a.nav3.shift();else break}
+ return a.nav3.length?a.nav3[0]:null;
+}
+function spawn(a,first=false){
+ let s=a.team?-1:1,locs=[[-15,26],[-9,26],[-3,26],[3,26],[9,26],[15,26]];
+let options=locs.map(([x,z])=>({x:x*s,z:z*s}));
+let pos=options[a.id%6];
+if(!first){
+let best=-1;for(let p of options){
+let value=random(0,6);
+value+=min(25,...actors.filter(b=>b.team!==a.team&&!b.dead).map(b=>range(b,p)));
+if(actors.some(b=>!b.dead&&range(b,p)<1.4))value-=12;
+if(value>best){best=value;pos=p}
+}
+}
+ Object.assign(a,{...pos,y:0,dy:0,tagged:-99,tagDamage:0,height:1.66,hp:100,last:-9,yaw:atan2(-pos.x,pos.z),pitch:0,dead:0,inv:first?0:1.35,cd:.17,step:0,goal:1,think:0,retarget:0,target:null,pace:0,walking:0,dx:0,dz:0,face:atan2(-pos.x,pos.z),aimLift:0,damageSide:0,sprint:0,reloadAt:-10,clip:18,slide:0,vx:0,vz:0,fire:0,burst:round(random(4,9)),wander:random(0,TAU),stuck:0,nav3:[],nav3Key:''});
+a.rag=null;a.strafeLean=0;if(a.id)prepareBot(a);else{a.shotAt=-8;a.loud=0;a.duck=0;
+rise=drift=roundsFired=gunTwist=lurch=walked=0;lastShot=-10;lastTag=-1;sightIn=false;heartAt=clock;
+hitAt=-1;current=0;mag=[weapon[0].cap,12];reload=swap=ads=recoil=hit=flash=damagePulse=throwT=grenade=bob=speed=run=0;toastTime=0}
+}
+function init(){
+for(let d of danger)d.fill(0);teamFuse.fill(4);
+pointsEarned=chain=chainT=streak=bestStreak=killTime=0;scoreNotices=[];killCard=null;hitAt=-1;
+clock=0;sec=1;scores=[0,0];actors=[];frags=[];effects=[];feed=[];brass=[];dust=[];scars=[];blast=null;whiz=-1;
+for(let i=0;i<3;i++)Object.assign(points[i],{owner:i===1?-1:i/2,progress:0,attacker:-1,contest:false,conquered:-9});
+for(let i=0;i<12;i++){let a={id:i,name:names[i],team:i<6?0:1,k:0,d:0,caps:0};spawn(a,true);actors.push(a)}
+player=actors[0]
+}
+init();
+
+// 实时混音。每个声音都由瞬态、带通噪声、共鸣和早期反射合成。
+let ac=null,mute=false,master,limiter,noiseBuffer,buses={},banks={},activeVoices=new Set(),ambience,earFilter;
+const levels={main:.84,gun:.9,world:.8,hit:.94},titles={main:'总音量',gun:'枪械与装填',world:'战场环境',hit:'击中与击杀'};
+const sampleHz=32000;
+function makeBank(){
+let sr=sampleHz,sd=7162749;
+const rnd=()=>((sd=Math.imul(sd,1664525)+1013904223>>>0)/2147483648-1);
+function build(name,count,seconds,fn,drive=1){
+let bank=banks[name]=[];
+for(let j=0;j<count;j++){
+let buf=ac.createBuffer(1,ceil(seconds*sr),sr),data=buf.getChannelData(0),N=data.length;
+function ring(t,dur,hz,end,decay,level,attack=.0006){
+let k=round(t*sr),n=min(N-k,ceil(dur*sr)),w=0,df=(hz-end)*TAU/sr,m=Math.exp(-1/(decay*sr)),base=end*TAU/sr;
+let env=level,fall=Math.exp(-6/n);
+for(let i=0;i<n;i++){
+w+=base+df;df*=m;data[i+k]+=sin(w)*env*min(1,i/(attack*sr));env*=fall
+}
+}
+function air(t,dur,level,lo,hi,attack=.0005,tail=6){
+let k=round(t*sr),n=min(N-k,ceil(dur*sr)),low=0,high=0,low2=0;
+let a=1-Math.exp(-TAU*hi/sr),b=1-Math.exp(-TAU*lo/sr),env=level,fall=Math.exp(-tail/n);
+for(let i=0;i<n;i++){
+low+=(rnd()-low)*a;low2+=(low-low2)*a;high+=(low2-high)*b;
+data[k+i]+=(low2-high)*env*min(1,i/(attack*sr));env*=fall
+}
+}
+function metal(t,g,tune=1){
+air(t,.026,g,980,13500,.00016);
+ring(t,.045,3180*tune,2230*tune,.0014,g*.23,.0002);
+ring(t+.0003,.038,1230*tune,1020*tune,.0032,g*.19);
+ring(t+.002,.02,599*tune,258*tune,.006,g*.24)
+}
+function echo(delay,volume,smooth=.21){
+let low=0,k=floor(delay*sr);
+for(let i=k;i<N;i++){low+=smooth*(data[i-k]-low);data[i]+=low*volume}
+}
+fn({air,ring,metal,echo,j,rnd,data});
+let peak=.002,dc=0;
+for(let i=0;i<N;i++){
+dc+=.005*(data[i]-dc);let v=(data[i]-dc)*drive;
+v=v/(1+abs(v)) * min(1,(N-i)/128);data[i]=v;peak=max(peak,abs(v))
+}
+let vol=.94/peak;for(let i=0;i<N;i++)data[i]*=vol;
+bank.push(buf)
+}
+}
+for(let [kind,pistol] of [['rifle',0],['pistol',1]]){
+build(kind,5,pistol?.49:.74,({air,ring,metal,echo,rnd})=>{
+let s=1+rnd()*.045;
+metal(0,.56,1.1);air(.001,.039,1.9,2200,15000,.00014);
+air(.0016,pistol?.066:.104,3.14,612,8700,.00036);
+air(.003,pistol?.14:.214,5.9,86,pistol?1600:938,.0014);
+ring(.002,pistol?.102:.17,472*s,pistol?119:72,pistol?.009:.013,1.12);
+ring(.005,pistol?.18:.255,157*s,pistol?82:48,.026,pistol?.48:.73,.003);
+air(.015,.176,2.15,190,2850,.008);
+if(!pistol){air(.048,.36,2.6,65,590,.014);ring(.048,.2,119*s,66,.04,.24,.006)}
+metal(pistol?.029:.021,.6,.76);metal(pistol?.076:.058,.54,1.12);
+air(.062,pistol?.36:.63,1.1,82,1243,.018);
+echo(.029+rnd()*.005,.18,.48);echo(.086+rnd()*.008,pistol?.1:.17,.24);
+echo(.145+rnd()*.016,.1,.15)
+},1.24)
+}
+build('distant',5,.77,({air,ring,echo,rnd})=>{
+air(.001,.089,1,500,3390);air(.002,.25,2.9,109,827);ring(0,.144,318,86+rnd()*5,.018,.56);
+air(.033,.72,2.61,80,546,.028);echo(.087,.22);echo(.177,.13,.11)
+});
+build('reflect',3,.86,({air,echo})=>{air(0,.32,1.9,260,2641,.008);air(.019,.78,3.3,68,815,.031);echo(.072,.3);echo(.115,.18)});
+build('boom',2,2.05,({air,ring,echo})=>{
+air(0,.16,2.1,480,10210);air(.002,.67,5.5,40,780);ring(.003,.7,178,37,.042,1.22);
+air(.08,1.92,4.2,38,510,.063);air(.12,1.46,1,490,3870,.047);
+echo(.077,.4,.2);echo(.235,.26,.18)
+},1.4);
+ build('hit',4,.17,({metal,ring,air,rnd})=>{
+air(0,.034,1.24,2400,15000,.00018,7);ring(0,.052,860,230,.0038,.38);
+metal(.004,.42,1.32+rnd()*.06);ring(.012,.09,1760,980,.012,.20)
+});
+build('ding',2,.4,({metal,air,ring})=>{
+metal(0,1.08,1.35);air(.002,.086,1.54,2100,12100);ring(.006,.36,3025,2490,.0013,.31);
+ring(.008,.28,1680,1615,.004,.45);ring(.012,.132,943,812,.01,.36)
+});
+ build('kill',2,.29,({metal,air,ring,echo})=>{
+air(0,.028,1.15,170,5300,.00012,8);ring(0,.12,176,55,.008,.74);
+metal(.005,.48,1.05);ring(.007,.075,1540,960,.003,.34);
+air(.018,.16,.42,3400,11000,.001,7);echo(.032,.11,.3)
+});
+build('can',3,.24,({air,ring,metal})=>{
+air(0,.05,1.81,147,1851);ring(.001,.13,543,86,.009,.83);air(.004,.12,2.9,89,690);
+metal(.027,.55,.81);metal(.068,.38,1.12)
+});
+build('heavy',3,1.05,({air,ring,metal,echo})=>{
+air(0,.064,1.65,1318,14800);air(.002,.125,2.53,438,3990);ring(.002,.23,383,52,.016,1.11);
+air(.005,.28,6.9,52,697);air(.024,.685,2.63,81,1417,.013);air(.081,.95,1.89,59,522,.036);
+metal(.046,.71,.61);echo(.067,.29,.47);echo(.162,.19,.23);echo(.267,.18,.12)
+},1.45);
+build('case',5,.24,({air,metal,rnd})=>{
+// 弹壳落地使用短噪声瞬态和低电平金属触碰，避免稳定音高造成音乐感。
+let m=.84+.12*rnd();
+air(0,.046,.46,920,12600,.00012,13);
+metal(.003,.16,m);
+air(.012,.082,.18,180,2450,.003,15);
+});
+build('stone',4,.205,({ring,air,rnd})=>{
+air(0,.042,1.5,1120,11500);ring(.001,.09,791,217,.011,.44);
+for(let i=0;i<9;i++)air(.01+i*.014+rnd()*.008,.045,.67*(1-i/10),1100,7100)
+});
+build('steel',4,.38,({metal,ring,air,rnd})=>{
+metal(0,.97,.65);air(0,.084,1.31,730,13210);
+ring(.004,.32,1123+rnd()*180,782,.019,.18);ring(.005,.26,2473,1427+rnd()*220,.012,.24)
+});
+build('flyby',3,.184,({air,ring,rnd})=>{
+air(.001,.101,1.63,840,7816,.014);air(.009,.147,2.38,110,1079,.019);ring(.004,.104,2343+rnd()*210,598,.018,.33,.01)
+});
+build('step',6,.236,({air,ring,rnd})=>{
+air(0,.096,2.15,75,621,.003);ring(.002,.125,167+rnd()*25,68,.013,.26,.002);
+air(.007,.124,.49,1208,6040,.005);air(.046,.177,1.4,185,1672,.006)
+});
+build('cloth',3,.28,({air})=>{air(0,.24,1,560,7731,.042);air(.027,.21,2.1,103,2196,.037)});
+build('catch',4,.177,({metal,ring,air,rnd})=>{metal(0,1,.79+rnd()*.06);ring(.001,.096,522,177,.007,.45);air(.004,.079,1.3,257,3260);metal(.032,.48,1.19)});
+build('mag',2,.236,({metal,ring,air})=>{air(0,.117,1.65,270,4580,.037);metal(.038,.71,.72);ring(.041,.113,414,98,.011,.54);metal(.057,.8,1.13);air(.056,.135,1.61,253,1752)});
+build('rack',2,.245,({metal,air,ring})=>{
+air(0,.125,1.5,240,4800,.027);metal(.018,.71,1.29);metal(.076,1.04,.77);ring(.08,.097,390,151,.009,.54);metal(.098,.52,1.04)
+});
+ build('bruise',3,.26,({air,ring})=>{air(0,.131,1.6,220,1930);ring(0,.18,260,69,.015,.71);air(.002,.063,.52,1610,12000)});
+build('drop',3,.34,({air,ring,metal,echo})=>{
+air(0,.08,1.12,120,2900,.001,8);metal(.004,.49,.68);ring(.01,.12,214,71,.012,.43);
+air(.022,.12,.66,300,3900,.002,8);metal(.055,.32,.82);echo(.038,.12,.24)
+});
+build('heart',1,.525,({air,ring})=>{for(let i of [0,.17]){ring(i,.27,99,52,.028,i?.47:.71,.013);air(i,.23,1.6,30,156,.014)}});
+build('wind',1,4,({data})=>{
+let u=0,v=0;for(let i=0;i<data.length;i++){u+=(rnd()-u)*.075;v+=(u-v)*.048;data[i]=(v+.065*u)*min(1,i/1200,(data.length-1-i)/1200)*(.65+.23*sin(i*TAU/data.length))}
+})
+}
+
+function syncMix(){
+if(!ac)return;
+let now=ac.currentTime;
+master.gain.setTargetAtTime(mute?0:levels.main,now,.012);
+for(let name of ['gun','world','hit'])buses[name].gain.setTargetAtTime(levels[name],now,.01);
+if(ambience)ambience.gain.setTargetAtTime(mode==='play'?.048:0,now,.34)
+}
+function initMixer(context){
+ac=context;master=ac.createGain();limiter=ac.createDynamicsCompressor();
+limiter.threshold.value=-12;limiter.knee.value=8;limiter.ratio.value=5;limiter.attack.value=.002;limiter.release.value=.116;
+limiter.connect(master);master.connect(ac.destination);
+earFilter=ac.createBiquadFilter();earFilter.type='lowpass';earFilter.frequency.value=15600;earFilter.Q.value=.4;earFilter.connect(limiter);
+for(let name of ['gun','world','hit']){
+let bus=buses[name]=ac.createGain();bus.connect(name==='world'?earFilter:limiter)
+}
+noiseBuffer=ac.createBuffer(1,ceil(ac.sampleRate*1.4),ac.sampleRate);
+let data=noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=random(-1,1);
+makeBank();let wind=ac.createBufferSource();ambience=ac.createGain();ambience.gain.value=0;
+wind.buffer=banks.wind[0];wind.loop=true;wind.connect(ambience);ambience.connect(buses.world);wind.start();
+master.gain.value=mute?0:levels.main;syncMix()
+}
+function audioOn(){
+if(!window.AudioContext)return;
+if(!ac){try{initMixer(new AudioContext({latencyHint:'interactive'}))}catch(e){ac=null;return}}
+if(ac.state==='suspended')ac.resume().catch(()=>{})
+}
+function sample(name,gain=1,pan=0,rate=1,delay=0,bus='gun',cut=0){
+if(!ac||mute||gain<.002||!banks[name]||activeVoices.size>86&&bus==='world')return;
+let start=ac.currentTime+delay,bank=banks[name],i=floor(random(0,bank.length));
+let o=ac.createBufferSource(),g=ac.createGain(),out=o;
+o.buffer=bank[i];o.playbackRate.value=rate;g.gain.value=gain;
+if(cut){
+let f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;f.Q.value=.52;out.connect(f);out=f
+}
+if(pan!==0){
+let p=ac.createStereoPanner();p.pan.value=clamp(pan,-1,1);out.connect(p);out=p
+}
+out.connect(g);g.connect(buses[bus]);activeVoices.add(o);
+o.onended=()=>{activeVoices.delete(o);g.disconnect()};
+o.start(start);return o
+}
+function stopVoices(){
+if(!ac)return;
+for(let o of activeVoices)try{o.stop()}catch{}
+activeVoices.clear();syncMix()
+}
+function sound(f,end,dur,vol,type='sine',delay=0){
+if(!ac||mute||vol<.0002)return;
+let now=ac.currentTime+delay,g=ac.createGain(),o;
+if(type==='noise'){o=ac.createBufferSource();o.buffer=noiseBuffer;let b=ac.createBiquadFilter();b.type='lowpass';b.frequency.setValueAtTime(f,now);b.frequency.exponentialRampToValueAtTime(end,now+dur);o.connect(b);b.connect(g)}
+else{o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(end,now+dur);o.connect(g)}
+g.gain.setValueAtTime(vol,now);g.gain.exponentialRampToValueAtTime(.0001,now+dur);g.connect(buses.hit);o.start(now);o.stop(now+dur+.015)
+}
+function click(){sample('catch',.23,.05,1.23,0,'hit')}
+function relativeAudio(p){
+let dx=p[0]-player.x,dz=p[2]-player.z,d=hypot(dx,dz,p[1]-player.y-1.5);
+let pan=clamp((dx*cos(player.yaw)+dz*sin(player.yaw))/max(d,.25),-1,1);
+let rear=dx*sin(player.yaw)-dz*cos(player.yaw)<0;
+return {d,pan,rear}
+}
+function spatial(name,p,volume,reach=8,detune=.069,delay=0){
+if(!ac||mute)return;
+let {pan,d,rear}=relativeAudio(p);
+if(d>reach*6)return;
+let occluded=d>2&&!clear(eyeOf(player),p);
+let level=volume/(1+(d/reach)**1.55)*(occluded?.34:1);
+sample(name,level,pan*.91,1+random(-detune,detune),delay+d/342,'world',occluded?990:rear?3930:16000/(1+d*.054))
+}
+function gunReport(short,delay=0,preview=false){
+let w=short?pistol:weapon[0],i=w.i;
+let tunnel=!preview&&abs(player.z)<12&&abs(player.z)>4&&abs(player.x)>7.21&&abs(player.x)<12;
+let name=w.suppressed?'can':['rifle','pistol','heavy','heavy','rifle','heavy','pistol'][i];
+let tune=[.98,1.19,1.12,.82,.86,.896,1][i]*random(.978,1.021);
+sample(name,w.suppressed?.48:i===1?.62:i===4?.71:.804,.062,tune,delay);
+if(!w.suppressed){
+let weight=[.97,.66,1.1,1.26,.88,1.4,.67][i];
+sample('reflect',(tunnel?.284:.119)*weight,-.66,tunnel?1.18:.94,delay+(tunnel?.021:.087));
+sample('reflect',(tunnel?.17:.07)*weight,.54,tunnel?1.15:.76,delay+(tunnel?.053:.162));
+if(i===5||i===3)sample('rifle',i===3?.43:.58,-.12,i===3?.74:1.35,delay+.009);
+if(i===1||i===4)sample('catch',.19,.25,i===4?.64:1.29,delay+.022);
+}
+if(!preview&&mag[current]<=max(2,w.cap*.12))sample('case',.014,.17,1.04,delay+.022,'world',4200)
+}
+function shootSound(a){
+if(a===player){gunReport(current);return}
+let p=eyeOf(a),d=range(a,player);
+spatial(d<11?'rifle':'distant',p,d<11?.31:.34,7.8,.11)
+}
+function killSound(hs,medal,n,delay=0){
+if(!ac||mute)return;
+let t=ac.currentTime+delay;
+for(let k of ['world','gun']){let g=buses[k].gain;g.cancelScheduledValues(t);g.setTargetAtTime(levels[k]*(k==='world'?.72:.86),t,.004);g.setTargetAtTime(levels[k],t+.035,.022)}
+sound(hs?760:590,hs?1380:1020,.043,.095,'square',delay);
+sound(hs?1450:1120,hs?1820:1360,.036,.052,'triangle',delay+.031);
+if(hs)sound(1880,2180,.028,.036,'square',delay+.049);
+if(n>=2)sound(1120+n*80,1560+n*80,.038,.042,'triangle',delay+.052);
+}
+function changeMute(){audioOn();mute=!mute;syncMix();soundIcon();click()}
+for(let k of Object.keys(levels)){
+let r=document.createElement('label');r.className='mixrow';
+r.innerHTML='<span>'+titles[k]+'</span><input type="range" min="0" max="100" value="'+round(100*levels[k])+'"><output>'+round(100*levels[k])+'%</output>';
+let slider=r.querySelector('input');
+slider.oninput=()=>{levels[k]=slider.valueAsNumber/100;r.querySelector('output').textContent=slider.value+'%';syncMix()};
+$('mixrows').appendChild(r)
+}
+function audition(type){
+audioOn();
+if(mute||!ac){
+$('mixnote').textContent=mute?'当前已静音，按 M 恢复声音。':'浏览器音频不可用。';return
+}
+stopVoices();
+if(type==='head'){sample('hit',.29,0,1,0,'hit');killSound(true,true,1,.077)}
+else for(let j=0;j<(type==='ar'&&weapon[0].mode==='全自动'?3:1);j++)gunReport(type==='hg',j*weapon[0].rate,true)
+}
+$('testAR').onclick=()=>audition('ar');$('testHG').onclick=()=>audition('hg');$('testHS').onclick=()=>audition('head');
+$('mixopen').onclick=()=>{$('mixer').hidden=false;$('mixclose').focus()};
+$('mixclose').onclick=()=>{stopVoices();$('mixer').hidden=true;$('mixopen').focus()};
+$('mixer').onclick=e=>{if(e.target===$('mixer'))$('mixclose').click()};
+function announce(s,t=1.65){toast=s;toastTime=t}
+function fx(p,v,life,r,col,gravity=0){effects.push({p,v,life,max:life,r,col,gravity})}
+function sparks(p,n,strong=false){
+for(let j=0;j<n;j++){
+let s=strong?9:3;
+fx(p,[random(-s,s),random(-1,s),random(-s,s)],random(.12,strong?.58:.3),random(.012,strong?.14:.045),j%2?0xffa01c:0xfff3a4,13)
+}
+}
+
+function puff(p,v,maxLife,size,tint){
+dust.push({p,v,life:maxLife,max:maxLife,size,tint});if(dust.length>58)dust.shift()
+}
+function impactSurface(point,dir,mine,silent=false){
+let ground=point[1]<.003,normal=Y,metal=false;
+if(!ground){
+let o=block(point[0]+dir[0]*.007,point[2]+dir[2]*.007,.001,point[1]+dir[1]*.012-.012,.023);
+if(!o)return;
+let dx=min(abs(o.r-point[0]),abs(o.l-point[0])),dz=min(abs(o.n-point[2]),abs(o.s-point[2])),dy=min(abs(o.b-point[1]),abs(o.h-point[1]));
+let axis=dy<min(dx,dz)?1:dx<dz?0:2;
+normal=scale(V[axis],dir[axis]<0?1:-1);
+metal=o.h===2.85||(o.h>1.08&&o.h<2.85)||o.h>3&&point[1]<2.45;
+}
+let base=add(point,scale(normal,ground?.026:.027));
+if(!mine&&hypot(...sub(base,eyeOf(player)))>13)return;
+if(mine){
+scars.push({p:base,n:normal,r:random(.032,.051),metal});if(scars.length>48)scars.shift()
+}
+if(!silent)spatial(metal?'steel':'stone',add(base,scale(normal,.09)),mine?.43:.2,mine?15:5,.14);
+for(let i=0;i<(metal?8:5);i++){
+let vel=add(scale(normal,random(1,4)),[random(-2,2),random(-.7,2.7),random(-2,2)]);
+fx(base,vel,random(.095,.39),random(.014,.046),metal?(i%2?0xffd27a:0xff862b):i%2?0xb9b4a7:0x837b6e,14)
+}
+for(let i=0;i<3;i++)puff(base,add(scale(normal,random(.31,1.13)),[random(-.56,.56),random(.23,.93),random(-.56,.56)]),random(.22,.52),metal?.173:.296,metal?.75:.62)
+}
+function eject(){
+let a=player,[right,up,forward]=axes(a.yaw,a.pitch);
+let start=add(add(add(eyeOf(a),scale(forward,current?.59:.705)),scale(right,.29-.19*ads)),scale(up,-.19+.081*ads));
+let v=add(add(scale(right,random(1.9,2.66)),scale(up,random(1.12,1.95))),scale(forward,random(-.48,.26)));
+v[0]+=a.vx*.8;v[2]+=a.vz*.8;
+brass.push({p:start,v,spin:random(12,28),age:0,bounces:0,short:current});
+if(brass.length>24)brass.shift()
+}
+function stepEffects(dt){
+for(let c of brass){
+c.age+=dt;if(c.bounces>2)continue;c.v[1]-=12.6*dt;
+let p=add(c.p,scale(c.v,dt));
+if(p[1]<.03&&c.v[1]<0){
+if(c.bounces===0)spatial('case',c.p,.012,1.35,.05);
+c.bounces++;p[1]=.03;c.v=scale(c.v,.52);c.v[1]*=-.58;c.spin*=.36;
+if(c.bounces>2)c.v=[0,0,0]
+}
+if(block(p[0],p[2],.009,p[1],.02)){c.age=4;continue}
+c.p=p
+}
+brass=brass.filter(c=>c.age<1.6);
+for(let d of dust){d.p=add(d.p,scale(d.v,dt));d.life-=dt}
+dust=dust.filter(d=>d.life>0);
+if(blast){blast.life-=dt;if(blast.life<=0)blast=null}
+}
+function drawDebris(){
+for(let f of scars){
+let p=f.p,n=f.n,e=add(p,scale(n,.004));
+tube(p,e,f.r,f.metal?0x96a2aa:0xd9caba,7,f.r*.9);
+tube(e,add(e,scale(n,.004)),f.r*.73,0x242328,7)
+}
+for(let c of brass){
+let [x,y,z]=c.p;
+if(hypot(x-player.x,z-player.z)>9)continue;
+let size=c.short?.025:.042;
+turn(c.p,c.age*c.spin,()=>{
+tube([0,0,-size],[0,0,size],.0145,0xf7b43b,7);
+tube([0,0,-size],[0,0,-size+.007],.0165,0xffe09e,7);
+tube([0,0,size],[0,0,size+.002],.0112,0x66421b,7)
+},c.age*c.spin*1.4)
+}
+}
+function drawMist(){
+for(let d of dust){
+let progress=1-d.life/d.max,r=d.size*(.3+1.2*progress);
+let basisP=d.p,u=scale(camR,r),v=scale(camU,r);
+let c=[d.tint,d.tint*.97,d.tint*.95];
+let corners=[sub(sub(basisP,u),v),add(sub(basisP,v),u),add(add(basisP,u),v),add(sub(basisP,u),v)];
+for(let i of [0,1,2,0,2,3])vertex(corners[i],Y,c,+(i===1||i===2),+(i>1),7+progress)
+}
+}
+function nearMiss(p,d,dist){
+let v=sub(eyeOf(player),p),t=dot(v,d);
+if(t<.35||t>=dist||clock<whiz)return;
+let b=add(p,scale(d,t)),gap=hypot(...sub(eyeOf(player),b));
+if(gap>1.64)return;
+let pan=relativeAudio(b).pan;
+sample('flyby',.38*(1-gap/2),pan,random(.88,1.11),t/590,'world');whiz=clock+.185;
+lurch=max(lurch,.115)
+}
+function shootVisual(){
+let now=clock;
+roundsFired=now-lastShot<.245?roundsFired+1:1;
+let lift=.0113*weapon[current].kick,sgn=sin(roundsFired*1.18+.26);
+drift=clamp(drift+sgn*.00272*weapon[current].kick*(1-ads*.47),-.016,.016);
+rise=min(.067,rise+lift*(1-.41*ads)*(1+.22*min(2,roundsFired-1)));
+gunTwist=sgn*.55+random(-.16,.16);lastShot=now;
+recoil=min(1.5,recoil+.61*sqrt(weapon[current].kick));flash=weapon[current].suppressed?.023:.061;
+eject()
+}
+function hurt(a,source,amt,hs=false,boom=false){
+if(a.dead||a.inv>0)return;
+a.damageSide=sin(atan2(source.x-a.x,a.z-source.z)-a.yaw);
+let dealt=min(amt,ceil(a.hp));a.hp=max(0,a.hp-amt);a.last=clock;
+if(a.id){heat(a.team,a,2.57);a.listen={x:source.x+random(-1.8,1.8),z:source.z+random(-1.8,1.8)};a.heard=clock;a.pressure=min(2.8,a.pressure+.45+amt*.014)}
+if(source===player&&a!==player){
+a.tagged=clock;a.tagDamage+=dealt;hitDmg=clock-hitAt<.52&&lastTag===a.id?min(100,hitDmg+dealt):dealt;hitAt=clock;lastTag=a.id
+}
+if(a===player){
+damagePulse=1;damager=atan2(source.x-a.x,a.z-source.z);
+lurch=max(lurch,boom?1:.34);sample('bruise',.49,clamp(sin(damager-a.yaw)*.8,-.8,.8),random(.86,1.1),0,'world')
+}
+if(source===player&&a!==player){
+lethal=!a.hp;head=hs;markLife=lethal?.194:hs?.145:.123;hit=markLife;
+impactDir=Math.random()>.5?1:-1;
+if(!lethal)sample('hit',hs?.49:.396,.016,random(.95,1.07),0,'hit');
+if(hs&&!lethal)sample('ding',.242,0,1.36,0,'hit')
+}
+if(a.hp)return;
+a.d++;a.dead=3;heat(a.team,a,7);
+if(a.team!==source.team){source.k++;scores[source.team]++}
+feed.unshift({a:source,b:a,t:4,hs,boom,gun:source===player?current:0});feed.length=min(4,feed.length);
+if(a===player){chain=streak=chainT=0;deadBy=source===a?'破片手雷':source.name;ads=0;pressed=aiming=false}
+if(source===player&&a!==player)confirmKill(a,hs,boom);
+else if(a.team===1&&clock-a.tagged<5){reward('击杀助攻',50);sound(710,1050,.12,.05,'triangle')}
+knockdown(a,source,hs,boom);
+a.fire=0;
+}
+function fire(a,d){
+let mine=a===player,w=mine?weapon[current]:null,p=eyeOf(a),count=mine?w.pellets:1;
+let hits=new Map(),r=[cos(a.yaw),0,sin(a.yaw)],u=norm(cross(r,d));
+a.fire=.066;a.shotAt=clock;a.loud=mine&&w.suppressed?8:33;shootSound(a);
+for(let j=0;j<count;j++){
+let dir=d;
+if(j){
+let ang=j*2.39996+random(-.32,.32),rad=sqrt(j/count)*w.spread*(1-.35*ads);
+dir=norm(add(d,add(scale(r,cos(ang)*rad),scale(u,sin(ang)*rad))))
+}
+let limit=rayWall(p,dir,87),victim=null,hs=false,destructibleHit=nearestDestructible(p,dir,limit);
+for(let b of actors){
+if(b.team===a.team||b.dead)continue;
+let c=eyeOf(b),h=sphere(p,dir,c,.212),scaleH=b.height/1.66;
+let body=min(sphere(p,dir,add(c,[0,-.372*scaleH,0]),.311),sphere(p,dir,add(c,[0,-.713*scaleH,0]),.269),sphere(p,dir,[b.x,b.y+.51*scaleH,b.z],.224),sphere(p,dir,[b.x,b.y+.19,b.z],.195));
+if(min(h,body)<limit){limit=min(h,body);victim=b;hs=h<=body}
+}
+let end=add(p,scale(dir,limit)),start=add(add(add(p,scale(dir,.96)),scale(r,mine?.188*(1-ads):.12)),[0,mine?-.197+ads*.063:-.24,0]);
+if((!mine||ads<.55)&&limit>1.2&&j<2){
+let life=mine?.044:.051;
+effects.push({p:start,end,life,max:life,r:mine?.005:.008,col:a.team?0xffb36d:0xffe8a8})
+}
+if(a.team===1&&victim!==player&&!player.dead)nearMiss(p,dir,limit)
+if(!victim&&destructibleHit&&destructibleHit.t<=limit+.015)damageDestructible(destructibleHit.o,mine?(w?.i===1?1.55:.92):.72,add(p,scale(dir,destructibleHit.t)),dir,false)
+if(victim){
+let falloff=mine?clamp(1-max(0,limit-w.range)*(count>1?.058:.014),count>1?.19:.62,1):1;
+let core=mine?w.damage*falloff:random(11,14.5);
+let rec=hits.get(victim)||{damage:0,hs:false,p:end};
+rec.damage+=round(core*(hs?(count>1?1.32:mine?1.91:1.47):1));rec.hs||=hs;hits.set(victim,rec)
+}else if(limit<72&&(j<3||Math.random()<.28))impactSurface(end,dir,mine,j>0)
+}
+for(let [target,result] of hits){
+hurt(target,a,result.damage,result.hs);
+if(target!==player){
+sparks(result.p,result.hs?4:2);
+for(let i=0;i<3;i++)fx(result.p,[random(-1.75,1.75),random(-.5,1.88),random(-1.6,1.6)],.128,.028,result.hs?0xffd495:0xf67644,5)
+}
+}
+}
+
+// 各队只共享观察和声音留下的短期线索。路径搜索时会避开最近遭到火力压制的路段。
+function prepareBot(a){
+let role=a.id%6;
+Object.assign(a,{role,skill:random(.94,1.13),shotAt:-8,loud:0,seen:-9,heard:-9,intel:null,listen:null,nav:[],hide:null,hideCD:0,nextLean:0,duck:0,prefer:[12,8,23,15,10,8][role],
+tracked:null,bias:0,pressure:0,sidestep:Math.random()<.5?-1:1,strafeUntil:0,brain:'advance',first:true,aimPoint:null,knownVel:[0,0,0],confident:0,contactAt:-20,advanceAt:0,routeUntil:0,routeId:-1,peekUntil:0,spotTime:0,waitUntil:0,throwAt:-12,hasFrag:true,avoidUntil:0,anchor:null,decision:clock,targetTime:0,recoverUntil:0,behind:false,walkYaw:atan2(-a.x,a.z),halt:0,phaseOffset:random(0,6),scanning:0,notice:0,goal:role>=4?(a.team?0:2):1})
+}
+function angleDiff(a,b){return atan2(sin(a-b),cos(a-b))}
+function to(a,b){return atan2(b.x-a.x,a.z-b.z)}
+function nodeAt(p){return {x:nx(p),z:nz(p)}}
+function closestNode(p){
+let h=cell(p.x,p.z);if(grid[h])return h;
+let best=h,small=Infinity;
+for(let i=-3;i<=3;i++)for(let k=-3;k<=3;k++){
+let n=h+i+k*48;
+if(grid[n]){let d=(nx(n)-p.x)**2+(nz(n)-p.z)**2;if(d<small){small=d;best=n}}
+}return best
+}
+function walkable(a,b,pad=.393){
+let vx=b.x-a.x,vz=b.z-a.z,ix=1/(vx||.0000001),iz=1/(vz||.0000001);
+for(let o of walls){
+if(o.b>1.9||o.h<.08)continue;
+let l=(o.l-pad-a.x)*ix,r=(o.r+pad-a.x)*ix,n=(o.n-pad-a.z)*iz,s=(o.s+pad-a.z)*iz;
+if(max(0,min(l,r),min(n,s))<=min(1,max(l,r),max(n,s)))return false
+}
+return true
+}
+function route(a,destination,stealth=false){
+let start=closestNode(a),dest=closestNode(destination);a.routeId=dest;a.routeUntil=clock+random(1.78,2.52);
+a.nav=[];if(!grid[start]||!grid[dest]||start===dest)return;
+let open=[start],prev=new Int16Array(2880),g=new Float32Array(2880),f=new Float32Array(2880);
+g.fill(Infinity);g[start]=0;prev[start]=-1;
+const tx=nx(dest),tz=nz(dest),risk=danger[a.team],dir=a.team?-1:1;
+let reserved=new Set();
+for(let b of actors)if(b.team===a.team&&b!==a&&!b.dead){
+reserved.add(cell(b.x,b.z));if(b.nav)for(let i=0;i<min(4,b.nav.length);i++)reserved.add(b.nav[i])
+}
+while(open.length){
+let idx=0;for(let j=1;j<open.length;j++)if(f[open[j]]<f[open[idx]])idx=j;
+let n=open[idx];open[idx]=open[open.length-1];open.pop();
+if(n===dest){
+for(;n!==-1&&n!==start;n=prev[n])a.nav.push(n);
+a.nav.reverse();return
+}
+for(let i of grid[n]){
+let x=nx(i),z=nz(i),dx=abs(tx-x),dz=abs(tz-z);
+let hot=clamp((risk[i]-clock)/5),lane=stealth&&abs(z)<14?clamp(1-abs(x)/11)*.74:0;
+let value=g[n]+(nx(n)===x||nz(n)===z?1:1.414)+hot*(stealth?5:2.1)+lane+(reserved.has(i)?1.3:0)+(8-grid[i].length)*.039;
+if(value>=g[i]-.0001)continue;
+if(g[i]===Infinity||f[i]===-1)open.push(i);
+g[i]=value;f[i]=value+max(dx,dz)+.414*min(dx,dz);prev[i]=n
+}
+f[n]=-1
+}
+}
+function waypoint(a,goal,stealth=false){
+ let layered=layerWaypoint(a,goal);if(layered)return layered;
+if(walkable(a,goal)&&range(a,goal)<(stealth?4:7))return goal;
+if(!a.nav.length||a.routeUntil<clock||a.routeId!==closestNode(goal))route(a,goal,stealth);
+while(a.nav.length&&range(a,nodeAt(a.nav[0]))<.48)a.nav.shift();
+for(let i=min(a.nav.length-1,stealth?3:6);i>0;i--){
+if(walkable(a,nodeAt(a.nav[i]),.404)){a.nav.splice(0,i);break}
+}
+return a.nav.length?nodeAt(a.nav[0]):goal
+}
+function heat(team,p,seconds){
+let i=cell(p.x,p.z),zone=danger[team];
+for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){
+let j=i+x+48*z;if(!grid[j])continue;
+zone[j]=max(zone[j],clock+seconds-hypot(x,z)*.73)
+}
+}
+function plan(a){
+let home=a.team?2:0,away=2-home,choice=a.goal,top=-1e3;
+for(let i=0;i<3;i++){
+let p=points[i],our=p.owner===a.team,emergency=our&&(p.contest||p.progress>.08),near=range(a,p);
+let allies=actors.filter(b=>b!==a&&!b.dead&&b.team===a.team&&(b.id?b.goal===i:range(b,p)<5)).length;
+let priority=(emergency?14:our?-3:p.owner<0?9:7)-near*.139-max(0,allies-1)*2.14+random(-.45,.45);
+if(i===a.goal)priority+=1.65;
+if(i===1&&a.role<4)priority+=3.55;
+if(i===away&&a.role>=4)priority+=6.4;
+if(a.role===2&&i===home&&our&&scores[a.team]>=scores[1-a.team]-5)priority+=7;
+if(our&&near<5&&(clock-p.conquered<2.5||p.contest))priority+=9.75;
+if(!our&&near<rad)priority+=11;
+if(priority>top){choice=i;top=priority}
+}
+let p=points[choice];
+if(a.goal!==choice||!a.anchor){
+a.nav=[];a.routeId=-1;a.goal=choice;
+let theta=(a.role+.15)*TAU/6+(a.team?PI:0)+random(-.23,.23);
+a.anchor={x:p.x+cos(theta)*2.26,z:p.z+sin(theta)*2.29};
+if(block(a.anchor.x,a.anchor.z,.43))a.anchor={x:p.x+.69,z:p.z+.62};
+a.via=null
+}
+ if(a.first&&a.role>=4&&choice!==home){
+  a.via=a.role===4?{x:14,z:-4.8,y:3.36}:{x:-14,z:5.2,y:2.4};
+  a.anchor={...a.via};
+}
+a.first=false;a.retarget=random(2.31,3.6)
+}
+function chooseCover(a,enemy,urgent){
+let start=closestNode(a);if(!grid[start])return;
+let eye=[enemy.x,enemy.y,enemy.z],q=[start],visited=new Set(q),best=1e4,pick=null,idx=0;
+let reserved=actors.filter(b=>b.id&&b!==a&&b.team===a.team&&b.hide&&!b.dead);
+let old=range(a,enemy),pt=points[a.goal];
+while(idx<min(q.length,urgent?140:103)){
+let n=q[idx++],x=nx(n),z=nz(n),d=hypot(a.x-x,a.z-z);
+for(let j of grid[n])if(!visited.has(j)){visited.add(j);q.push(j)}
+if(d>6.75||hypot(x-enemy.x,z-enemy.z)<min(old*.71,5.1))continue;
+if(clear([x,.81,z],eye))continue;
+if(reserved.some(b=>hypot(b.hide.x-x,b.hide.z-z)<1.59))continue;
+let spot=null,low=clear([x,1.6,z],eye);
+if(!low){
+for(let j of grid[n]){
+if(clear([nx(j),1.51,nz(j)],eye)){spot=nodeAt(j);break}
+}
+}
+if(!low&&!spot&&!urgent)continue;
+let value=d+(low?-1.9:spot?-1.1:.75)+.108*hypot(pt.x-x,pt.z-z)+(d>.7&&!walkable(a,{x,z})?3.25:0)+random(-.16,.16);
+if(value<best){best=value;pick={x,z,spot,low}}
+}
+a.hideCD=clock+random(1.3,2.6);
+if(!pick)return;
+a.hide=pick;a.hideSince=clock;a.touch=0;a.peekUntil=0;a.retreat=urgent;
+a.coverEnd=clock+random(3.7,6.3);a.nav=[]
+}
+function observe(a){
+let prior=a.target,eye=eyeOf(a),best=1e3,pick=null,seenAt=null,heard=null,weight=0;
+for(let b of actors){
+if(b.team===a.team||b.dead||b.inv>.07)continue;
+let d=range(a,b),theta=abs(angleDiff(to(a,b),a.face));
+let noise=clock-b.shotAt<.37?b.loud:(!b.id?speed>6?13:speed>3?6:0:b.sprint>.6?10:0);
+if(d<noise&&noise/(1+d)>weight){
+weight=noise/(1+d);
+heard={x:b.x+random(-1.32,1.32),z:b.z+random(-1.32,1.32)}
+}
+if(d>46||theta>(d<3?2.46:b===prior?1.87:1.32))continue;
+let aim=eyeOf(b);aim[1]-=.284;
+if(!clear(eye,aim)){aim[1]+=.266;if(!clear(eye,aim))continue}
+let score=d+theta*4-(b===prior?5:0)-(clock-b.shotAt<.46?3.2:0)-(b.hp<34?1.4:0);
+if(score<best){pick=b;best=score;seenAt=aim}
+}
+if(heard){a.heard=clock;a.listen=heard}
+if(pick){
+let same=pick===a.tracked&&clock-a.seen<1.45;
+if(!same){
+a.contactAt=clock;a.cd=max(a.cd,random(.22,.395)/a.skill);
+a.burst=round(random(3,6));a.bias=random(-.012,.012);a.knownVel=[0,0,0]
+}else{
+if(!prior)a.cd=max(a.cd,.091);
+let delta=max(.053,clock-a.seen);
+let vel=[(seenAt[0]-a.intel.x)/delta,0,(seenAt[2]-a.intel.z)/delta];
+a.knownVel=blend3(a.knownVel,vel,.66)
+}
+a.seen=clock;a.tracked=pick;a.aimPoint=seenAt;
+a.intel={x:seenAt[0],y:seenAt[1],z:seenAt[2]};
+if(clock>a.spotTime){
+a.spotTime=clock+1.34;
+for(let mate of actors){
+if(!mate.id||mate.dead||mate===a||mate.team!==a.team||mate.target||range(mate,a)>15)continue;
+mate.report={...a.intel,t:clock+random(.26,.48)}
+}
+}
+}else if(a.report&&clock>a.report.t&&clock-a.report.t<.45&&clock-a.heard>.58){a.listen=a.report;a.heard=clock;a.report=null}
+a.target=pick;
+if(a.hide&&(clock>a.coverEnd||clock-a.seen>2.5&&a.hp>50||a.intel&&range(a,a.intel)<4.4)){a.hide=null;a.nav=[];a.hideCD=max(a.hideCD,clock+random(1.6,3.1))}
+if(!a.hide&&a.intel&&clock-a.seen<1.12&&range(a,a.intel)>4.7){
+let urgent=a.hp<41||a.pressure>1.36||clock-a.reloadAt<1;
+if((urgent||a.role===2||a.role===3||a.role===0&&a.pressure>.48)&&clock>a.hideCD)chooseCover(a,a.intel,urgent)
+}
+}
+function botFire(a,b,d){
+if(a.cd>0||a.duck>.35||!a.aimPoint||!b||b.dead||a.height<1.42)return;
+let delta=clock-a.seen;
+let prediction=add(a.aimPoint,scale(a.knownVel,clamp(delta,0,.12)*.76));
+if(abs(angleDiff(atan2(prediction[0]-a.x,a.z-prediction[2]),a.face))>.105||!clear(eyeOf(a),prediction))return;
+let p=eyeOf(a),forward=norm(sub(prediction,p));
+for(let f of actors)if(f!==a&&!f.dead&&f.team===a.team&&sphere(p,forward,[f.x,f.y+f.height-.23,f.z],.32)<d-.13){a.sidestep*=-1;a.strafeUntil=clock+.46;a.cd=.105;return}
+let focus=ease(.1,1.3,clock-a.contactAt);
+let spread=(.139+d*(.024-.008*focus))*(1+.145*a.walking+.086*a.pressure)*(a.role===2?.83:1)/a.skill;
+let aimed=add(prediction,[random(-spread,spread)+a.bias*d,random(-spread,spread)-.089,random(-spread,spread)]);
+fire(a,norm(sub(aimed,p)));a.inv=0;
+a.cd=a.role===2?random(.22,.319):a.role===1?random(.09,.123):random(.114,.156);
+if(--a.burst<=0){
+a.cd=random(.31,.64)*(d>22?1.3:.93);
+a.bias=random(-.009,.009);a.burst=round(random(3,d>17?5:8));
+if(a.hide&&a.peekUntil>clock)a.peekUntil=clock
+}
+if(--a.clip<=0)botLoad(a)
+}
+function botLoad(a){
+a.clip=23;a.reloadAt=clock;a.cd=1.52;a.burst=5;a.peekUntil=0;
+if(range(a,player)<14){spatial('catch',eyeOf(a),.12,5,.13,.23);spatial('mag',eyeOf(a),.17,6,.12,.86)}
+}
+function lob(a){
+let pin=a.intel;
+if(!pin||!a.hasFrag||a.duck>.25||a.cd>.54||clock<teamFuse[a.team]||clock-a.contactAt<1.12||clock-a.seen>.72)return;
+let d=range(a,pin);if(d<8.3||d>19.5||a.role===2||a.last>clock-.43)return;
+if(actors.some(b=>!b.dead&&a.team===b.team&&range(b,pin)<6.5))return;
+let p=eyeOf(a),t=clamp(d/14,.76,1.12),v=[(pin.x-p[0])*.89/t,(8*t*t-p[1]+.15)/t,(pin.z-p[2])*.89/t];
+for(let k=1;k<=11;k++){
+let u=t*k/12,x=add(p,scale(v,u));x[1]-=8*u*u;if(block(x[0],x[2],.245,x[1]-.17,.37))return
+}
+frags.push({p,v,owner:a,t:t+.93,warn:false});a.throwAt=clock;a.hasFrag=false;teamFuse[a.team]=clock+9.2;a.cd=.83;
+spatial('cloth',p,.343,9)
+}
+function ai(a,dt){
+a.think-=dt;a.retarget-=dt;a.pressure=max(0,a.pressure-dt*.64);
+if(a.retarget<=0)plan(a);
+if(a.think<=0){a.think=random(.079,.139);observe(a);lob(a)}
+if(a.target&&a.target.dead){a.target=null;a.seen=-8;a.intel=null}
+let target=a.target,obj=points[a.goal],secure=range(a,obj)<rad-.47;
+ if(a.via&&((range(a,a.via)<1.3&&abs(a.y-(a.via.y||0))<.62)||secure)){
+  if(!secure)a.anchor={x:a.via.x,z:a.via.z,y:a.via.y||0};
+  a.via=null;a.nav3=[];a.nav3Key='';
+ }
+let goal=a.via||a.anchor,watching=!!target,face=null,s=4.41*a.skill,crouch=false;
+let mx=0,mz=0,freeze=false,strafe=false;
+a.brain=a.via?'flank':'advance';
+if(a.hide){
+let h=a.hide;
+goal=h;a.brain='cover';s=5.23;
+if(range(a,h)<.51&&!a.touch){
+a.touch=clock;
+a.waitUntil=clock+(a.hp<30?random(1.65,2.43):a.retreat?random(.58,.97):random(.24,.44))
+}
+if(a.touch&&a.waitUntil<=clock&&a.peekUntil===0&&clock-a.reloadAt>1.36)a.peekUntil=clock+random(.67,1.23);
+if(a.peekUntil>clock){
+goal=h.spot||h;s=2.79;a.brain='peek';
+}else{
+if(a.peekUntil){a.peekUntil=0;a.waitUntil=clock+random(.39,.78)}
+crouch=range(a,h)<.53;
+if(crouch)freeze=true
+}
+}else if(secure){s=2.64;a.brain='secure'}
+if(target){
+let d=range(a,a.intel);face=to(a,a.intel);
+if(!a.hide){
+let committed=!secure&&obj.owner!==a.team&&range(a,obj)<7;
+if((d<5.2||!committed&&(secure||d<a.prefer+2||a.pressure>1.1))&&(!a.via||d<9)){
+a.brain='strafe';strafe=true;
+if(clock>a.strafeUntil){
+a.sidestep=Math.random()<.72?-a.sidestep:a.sidestep;a.strafeUntil=clock+random(.46,1.16);a.halt=clock+random(.06,.32)
+}
+let side=a.sidestep,close=clamp((d-a.prefer)*.103,-.88,.48);
+mx=cos(face)*side+sin(face)*close;mz=sin(face)*side-cos(face)*close;
+if(!walkable(a,{x:a.x+mx*.88,z:a.z+mz*.88})){
+a.sidestep*=-1;mx=-cos(face)*side;mz=-sin(face)*side
+}
+if(secure&&range(a,obj)>2.33){mx+=(obj.x-a.x)*.55;mz+=(obj.z-a.z)*.55}
+s=clock<a.halt?.21:2.94
+}else s=a.via?3.92:3.16
+}
+botFire(a,target,d)
+}else if(clock-a.seen<2.31&&a.intel){
+face=to(a,a.intel);watching=true;
+if(!a.hide&&!a.via&&!secure){a.brain='search';if(range(a,a.intel)<9&&clock-a.seen<1.69)goal=a.intel}
+}else if(clock-a.heard<1.65&&a.listen){face=to(a,a.listen);watching=true}
+else if(secure&&range(a,goal)<.53){
+face=(a.team?PI:0)+1.17*sin(clock*.94+a.phaseOffset);freeze=true
+}
+if(!target&&a.clip<=6&&clock-a.seen>.97&&a.cd<.34)botLoad(a);
+if(!freeze&&!strafe){
+let wp=waypoint(a,goal,a.via!==null&&!!a.via),d=range(a,wp);
+if(d>.22){mx=(wp.x-a.x)/d;mz=(wp.z-a.z)/d;s*=clamp(d*1.88,.41,1)}
+}
+for(let g of frags){
+let dx=a.x-g.p[0],dz=a.z-g.p[2],d=hypot(dx,dz);
+if(g.owner&&g.owner.team===a.team&&a!==g.owner||d>6.85||g.t>1.26||!clear(eyeOf(a),g.p))continue;
+mx=dx/max(.1,d);mz=dz/max(.1,d);s=6.49;crouch=false;freeze=false;a.brain='evade'
+}
+if(!crouch){
+for(let b of actors){
+if(b===a||b.dead)continue;
+let dx=a.x-b.x,dz=a.z-b.z,r=hypot(dx,dz),space=b.team===a.team?1.35:.85;
+if(r<space&&r>.001){let push=(space-r)*1.31/r;mx+=dx*push;mz+=dz*push}
+}
+}
+if(a.stuck>.32&&a.recoverUntil<clock){
+a.recoverUntil=clock+.38;a.stuck=0;a.routeId=-1;a.nav=[];a.sidestep*=-1;
+if(a.hide&&clock-a.hideSince>1){a.hide=null;a.hideCD=max(a.hideCD,clock+random(1.2,2.5))}
+let theta=atan2(mx,-mz);
+for(let k of [1,-1,2,-2,3,-3]){
+let v=theta+a.sidestep*k*.81;if(walkable(a,{x:a.x+sin(v),z:a.z-cos(v)},.362)){a.escape=v;break}
+}
+}
+if(a.recoverUntil>clock&&a.escape!==undefined){mx=sin(a.escape);mz=-cos(a.escape)}
+let len=max(1,hypot(mx,mz)),ox=a.x,oz=a.z;
+a.vx=approach(a.vx,s*mx/len,11,dt);a.vz=approach(a.vz,s*mz/len,11,dt);
+if(face===null)face=abs(a.vx)+abs(a.vz)>.33?atan2(a.vx,-a.vz):a.face;
+a.duck=approach(a.duck,crouch?1:0,12,dt);a.height=1.656-.763*a.duck;
+a.yaw=face;let v=angleDiff(face,a.face);
+a.face+=clamp(v*(1-Math.exp(-dt*16)),-6.52*dt,6.52*dt);
+move(a,a.vx*dt,a.vz*dt,dt);
+let dx=a.x-ox,dz=a.z-oz,step=hypot(dx,dz);
+if(!freeze&&step<.22*dt&&hypot(mx,mz)>.34&&s>.64)a.stuck+=dt;else a.stuck=max(0,a.stuck-dt*2);
+let moving=step>dt*.27;
+a.strafeLean=approach(a.strafeLean,clamp((a.vx*cos(a.face)+a.vz*sin(a.face))*.29,-1,1),8,dt);
+a.walking=approach(a.walking,moving?clamp(step/dt*.31,.26,1):0,11,dt);
+a.sprint=approach(a.sprint,moving&&!watching&&s>3.45?1:0,7,dt);
+a.aimLift=approach(a.aimLift,watching&&a.intel?atan2(a.intel.y-(a.height-.168),max(.4,range(a,a.intel))):0,9,dt);
+if(moving){
+a.dx=approach(a.dx,dx/step,16,dt);a.dz=approach(a.dz,dz/step,16,dt);
+a.walkYaw+=clamp(angleDiff(atan2(dx,-dz),a.walkYaw),-9*dt,9*dt);
+a.step+=step*(a.sprint>.5?3.25:4.1);a.pace+=step;
+if(a.pace>(a.sprint>.5?1.37:1.02)){a.pace=0;if(range(a,player)<17)spatial('step',[a.x,.25,a.z],a.team?.238:.089,6.7,.113)}
+}
+}
+function change(n){
+if(current===n||player.dead||throwT>0)return;
+current=n;swap=.34;reload=0;ads=0;recoil=0;lastShot=-10;
+sample('cloth',.38,-.18);sample('catch',.42,.2,n?1.25:.83,.179)
+}
+function refill(){
+if(reload>0||mag[current]>=weapon[current].cap||swap>0||player.dead||throwT>0)return;
+reload=weapon[current].reload;
+sample('cloth',.35,-.27,current?1.31:.88)
+}
+function reloadStep(dt){
+let w=weapon[current],s=current?1.19:.95;
+let prev=1-reload/w.reload;reload=max(0,reload-dt);let phase=1-reload/w.reload;
+if(prev<.159&&phase>=.159)sample('catch',.51,.076,s);
+if(prev<.205&&phase>=.205)sample('mag',.33,-.15,.85*s);
+if(prev<.383&&phase>=.383)sample('cloth',.42,-.42,s);
+if(prev<.584&&phase>=.584)sample('mag',.64,-.1,s);
+if(prev<.74&&phase>=.74)sample('rack',.55,.05,s);
+if(prev<.91&&phase>=.91)sample('cloth',.26,-.22,1.26);
+if(!reload)mag[current]=w.cap
+}
+function toss(){
+if(grenade>0||player.dead||swap>0||throwT>0)return;
+grenade=11;throwT=.52;reload=0;click();
+let d=axes(player.yaw,player.pitch+.165)[2];
+frags.push({owner:player,p:eyeOf(player),v:add(scale(d,18),[0,2.46,0]),t:1.64})
+}
+function projectiles(dt){
+for(let g of frags){
+g.t-=dt;g.v[1]-=16*dt;
+if(g.owner?.team===1&&!g.warn&&g.t<1.27&&relativeAudio(g.p).d<8.5){
+g.warn=true;sample('catch',.38,relativeAudio(g.p).pan,1.67,0,'hit');sound(861,793,.116,.061,'triangle')
+}
+for(let i=0;i<3;i++){
+let p=g.p.slice();p[i]+=dt*g.v[i];
+if(p[1]<.12||abs(p[0])>23.84||abs(p[2])>29.83||block(p[0],p[2],.09,p[1]-.09,.18)){
+if(abs(g.v[i])>2.4)spatial('catch',g.p,.39,11,.14);
+g.v[i]*=-.5;if(i===1){g.v[0]*=.82;g.v[2]*=.82}
+}else g.p=p;
+}
+if(g.t<=0){
+let proximity=clamp(1-relativeAudio(g.p).d/17);
+spatial('boom',g.p,1.24,19,.08);sparks(g.p,36,true);blast={p:g.p,life:.25};
+lurch=max(lurch,1.45*proximity);
+if(ac&&proximity>.34){
+let now=ac.currentTime;
+earFilter.frequency.cancelScheduledValues(now);earFilter.frequency.setValueAtTime(15800,now);
+earFilter.frequency.exponentialRampToValueAtTime(2000-proximity*1270,now+.087);
+earFilter.frequency.exponentialRampToValueAtTime(15600,now+.39+proximity)
+}
+for(let i=0;i<16;i++)puff(g.p,[random(-2.45,2.45),random(1.3,4.7),random(-2.74,2.74)],random(.68,1.54),random(.75,1.62),random(.11,.47));
+for(const o of destructibles){if(o.broken)continue;let d=hypot(o.x-g.p[0],o.z-g.p[2]);if(d<7.4)damageDestructible(o,12*(1-d/7.4),[o.x,.75,o.z],Y,true)}
+for(let a of actors){
+if(a.team===g.owner.team&&a!==g.owner||a.dead)continue;
+let target=add(position(a),[0,.92,0]),r=hypot(...sub(target,g.p));
+if(r<6.9&&clear(g.p,target))hurt(a,g.owner,ceil((g.owner===player?171:137)*(1-r/6.9)),false,true)
+}
+}
+}
+frags=frags.filter(g=>g.t>0);
+for(let f of effects){
+f.life-=dt;if(!f.v)continue;
+f.v[1]-=f.gravity*dt;f.p=add(f.p,scale(f.v,dt));
+}
+effects=effects.filter(f=>f.life>0&&f.p[1]>0);
+for(let f of feed)f.t-=dt;
+feed=feed.filter(f=>f.t>0)
+}
+function capture(dt){
+sec-=dt;
+for(let p of points){
+let inside=actors.filter(a=>!a.dead&&range(a,p)<rad),blueN=inside.filter(a=>!a.team).length,redN=inside.length-blueN;
+p.contest=!!(blueN&&redN);
+let team=blueN?0:redN?1:-1;
+if(!p.contest){
+if(team===-1||team===p.owner||p.attacker!==team&&p.progress>0)p.progress=max(0,p.progress-dt*.41);
+else{
+p.attacker=team;p.progress+=dt*(1+min(2,inside.length-1)*.43)/(p.owner===-1?3:4.3);
+if(p.progress>=1){
+p.owner=team;p.progress=0;p.conquered=clock;
+for(let a of inside){a.caps++;if(a===player)reward('占领据点 '+p.name,200)}
+announce((team?'敌方夺取  ':'我方占领  ')+p.name+'  据点');
+sound(team?366:622,team?190:998,.35,.092,'triangle')
+}
+}
+}
+if(sec<=0&&p.owner>=0)scores[p.owner]++
+}
+if(sec<=0)sec+=1;
+if(max(...scores)>=200&&scores[0]!==scores[1])finish()
+}
+function control(dt){
+let a=player,k=held;
+let forward=(k.KeyW?1:0)-(k.KeyS?1:0),side=(k.KeyD?1:0)-(k.KeyA?1:0),len=hypot(forward,side)||1;
+let fireNow=pressed||k.KeyF,scope=aiming&&!reload&&!throwT&&!swap;
+let sprint=(k.ShiftLeft||k.ShiftRight)&&forward>0&&!scope&&!fireNow&&!k.KeyC&&!reload;
+if(k.ArrowRight||k.ArrowLeft)a.yaw+=((k.ArrowRight?1:0)-(k.ArrowLeft?1:0))*dt*1.94;
+if(k.ArrowUp||k.ArrowDown)a.pitch=clamp(a.pitch+((k.ArrowUp?1:0)-(k.ArrowDown?1:0))*dt*1.5,-1.42,1.42);
+a.slide=max(0,a.slide-dt);
+let crouch=k.KeyC||a.slide>0;
+a.height=approach(a.height,crouch?1.06:1.66,16,dt);
+let v=(sprint?8.55:scope?2.91:crouch?2.62:5.14)*weapon[current].move;
+if(a.slide<=0){
+let vx=(sin(a.yaw)*forward+cos(a.yaw)*side)*v/len,vz=(-cos(a.yaw)*forward+sin(a.yaw)*side)*v/len;
+a.vx=approach(a.vx,vx,15,dt);a.vz=approach(a.vz,vz,15,dt)
+}
+let ox=a.x,oz=a.z,fall=a.dy;
+move(a,a.vx*dt,a.vz*dt,dt);
+let ds=hypot(a.x-ox,a.z-oz);
+speed=dt>0?ds/dt:speed;
+if(fall<-2.5&&a.dy===0){
+lurch=max(lurch,.77);sample('step',.45,-.1,.73,0,'world');sample('cloth',.19,.15,.88,.047)
+}
+if(!a.dy&&a.slide<=0){
+walked+=ds;bob+=ds*(sprint?1.95:2.19);
+if(walked>(sprint?1.94:1.52)){
+walked=0;let foot=sin(bob)>0?1:-1;
+sample('step',crouch?.049:sprint?.249:.162,foot*.26,random(.87,1.08),0,'world');
+sample('cloth',sprint?.101:.044,-foot*.24,random(.98,1.35),.015)
+}
+}
+run=approach(run,sprint&&speed>1?1:0,12,dt);
+if(scope!==sightIn){
+sightIn=scope;sample('cloth',.165,-.156,scope?1.42:.98);
+if(scope)sample('catch',.114,.083,1.36,.054)
+}
+if(a.hp<35&&clock>=heartAt){sample('heart',.33-a.hp*.005,0,1.05,0,'world');heartAt=clock+.6+.006*a.hp}
+ads=approach(ads,scope?1:0,17*weapon[current].aim,dt);sway=approach(sway,0,8,dt);
+if(reload>0)reloadStep(dt);
+if(!fireNow)latched=false;
+if(fireNow&&!latched&&a.cd<=0&&!reload&&swap<=0&&throwT<=0){
+if(!mag[current]){refill();return}
+let w=weapon[current],s=w.spread*mix(w.hip,w.i===5?.009:w.i===2?.055:.132,ads)*(1+speed*.115+recoil)*(crouch?.83:1)*(w.pellets>1?.2:1);
+latched=w.mode==='半自动'||w.mode==='栓动';
+let d=axes(a.yaw+drift+random(-s,s),a.pitch+rise+random(-s,s))[2];fire(a,d);mag[current]--;
+a.inv=0;a.cd=w.rate;shootVisual();
+if(w.i===5&&mag[current]){sample('rack',.46,.24,.89,.28);sample('catch',.47,.21,.76,.68)}
+if(!mag[current])refill()
+}
+}
+function tick(dt){
+clock+=dt;chainT-=dt;killTime-=dt;
+if(earFilter&&player){
+ let deathMix=player.dead>0?clamp(1-player.dead/3):0;
+ earFilter.frequency.setTargetAtTime(player.dead>0?mix(4200,980,deathMix):15600,ac.currentTime,.045);
+}
+stepEffects(dt);
+let returning=clock-lastShot>.115;
+rise=approach(rise,0,returning?13:4.5,dt);drift=approach(drift,0,returning?15:9,dt);
+gunTwist=approach(gunTwist,0,22,dt);lurch=approach(lurch,0,9,dt);
+for(let s of scoreNotices)s.life-=dt;scoreNotices=scoreNotices.filter(s=>s.life>0);
+recoil=approach(recoil,0,10,dt);flash=max(0,flash-dt);damagePulse=max(0,damagePulse-dt*1.7);toastTime-=dt;hit-=dt;
+grenade=max(0,grenade-dt);throwT=max(0,throwT-dt);swap=max(0,swap-dt);
+for(let a of actors){
+if(a.dead>0){if(a.rag)fallStep(a,dt);a.dead-=dt;if(a.dead<=0)spawn(a);continue}
+a.cd-=dt;a.fire-=dt;a.inv=max(0,a.inv-dt);
+if(clock-a.last>4.2)a.hp=min(100,a.hp+24*dt);
+if(!a.id)control(dt);else ai(a,dt)
+}
+projectiles(dt);capture(dt)
+}
+// 摄像机、场景与动画
+let W,H,ratio,U,dpr,cam,camR,camU,camF,focal,dynamic,shadows,muzzlePos=[0,0];
+function resize(){
+W=innerWidth;H=innerHeight;ratio=W/H;U=clamp(min(W/1440,H/820),.67,1.75);dpr=min(devicePixelRatio||1,2);
+let d=min(dpr,Math.max(1,2560/W));
+canvas.width=round(W*d);canvas.height=round(H*d);hud.width=round(W*dpr);hud.height=round(H*dpr);ui.setTransform(dpr,0,0,dpr,0,0)
+}
+resize();window.addEventListener('resize',resize);
+function screen(p){
+let t=sub(p,cam),depth=dot(t,camF);if(depth<.1)return null;
+return [W/2+focal*dot(t,camR)/depth,H/2-focal*dot(t,camU)/depth,depth]
+}
+
+function drawWeaponParts(short,home,m,progress,base){
+let t=progress,s=short,age=home?10:clock-lastShot,cycle=clamp(age/(s?.094:.071));
+let back=!s&&weapon[0].i===5?.083*ease(.2,.41,age)*(1-ease(.48,.73,age)):sin(PI*cycle)*(s?.07:.056);
+let reach=ease(.02,.17,t)*(1-ease(.61,.767,t));
+let extract=ease(.19,.401,t)*(1-ease(.414,.63,t));
+let rack=ease(.636,.75,t)*(1-ease(.854,.965,t));
+let travel=ease(.753,.81,t)*(1-ease(.811,.866,t));
+let handle=back+travel*(s?.068:.061);
+if(s&&reload>0&&!mag[s])handle=max(handle,.054*(1-ease(.798,.85,t)));
+draw(guns[s],m);draw(slides[s],mat(m,frame([0,0,handle])));
+let dist=extract*(s?.407:.495);
+let at=[-.066*extract,-(s?.027:.049)-dist,(s?-.027:-.26)+extract*.095];
+let old=basis;basis=m;
+turn(at,0,()=>draw(mags[s],basis),s?-.052:.113,extract*.24);
+let grip=s?[-.066,-.081,-.091]:[-.079,weapon[0].parts[3]===1?-.143:-.074,weapon[0].holdZ];
+let well=add(at,[s?-.071:-.083,s?-.117:-.165,-.006]);
+let handlePos=s?[-.077,.058,.004+handle]:[-.166,.018,-.155+handle];
+let hand=blend3(blend3(grip,well,reach),handlePos,rack);
+hand[0]-=.09*(sin(reach*PI)+sin(rack*PI));
+hand[1]-=.054*sin(reach*PI);
+turn(hand,.16*reach,()=>{
+draw(gloveMesh,basis);
+let elbow=localPoint(base,s?[-.27,-.46,-.18]:[-.415,-.4,-.32]);
+let wrist=localPoint(basis,[-.018,-.031,.052]);
+segment(armMesh,elbow,wrist,camR)
+},.05-.48*rack,.37*reach-.44*rack);
+basis=old
+}
+function render(){
+if(lab){displayKit();return}
+let home=mode==='menu'||mode==='over',a=player,active=mode==='play',dying=a.dead>0,deathProgress=dying?clamp(1-a.dead/3):0;
+let yaw=home?.035+.013*sin(time*.22):a.yaw,pitch=home?.082+.005*sin(time*.33):a.pitch;
+if(!home&&!dying){
+yaw+=drift+sin(clock*49)*lurch*.007;pitch+=rise+cos(clock*57)*lurch*.01
+}
+cam=home?[-3.41,1.81,22.8]:eyeOf(a);
+if(!home&&dying){
+ cam[1]-=min(1,deathProgress*2.8);pitch=-.07-deathProgress*.16;
+ yaw+=impactDir*(.12+deathProgress*.42);
+}
+if(!home&&!dying)cam[1]+=.024*sin(bob)*min(1,speed*.25);
+if(dying&&a.rag&&a.rag.pts){
+ let pts=a.rag.pts,headPt=pts[2],neckPt=pts[1],shoulderR=pts[6],shoulderL=pts[5];
+ let headUp=norm(sub(headPt,neckPt)),side=norm(sub(shoulderR,shoulderL));
+ let forward=norm(cross(headUp,side));
+ if(hypot(...forward)<.1)forward=scale(norm([sin(a.yaw),0,-cos(a.yaw)]),1);
+ cam=add(headPt,scale(headUp,.045));
+ camF=forward;camR=norm(cross(camF,headUp));camU=norm(cross(camR,camF));
+}else{
+ [camR,camU,camF]=axes(yaw,pitch);
+ if(dying){
+  let roll=impactDir*(.04+deathProgress*.34),cr=cos(roll),sr=sin(roll),oldR=camR,oldU=camU;
+  camR=add(scale(oldR,cr),scale(oldU,sr));camU=add(scale(oldU,cr),scale(oldR,-sr));
+ }
+}
+let fov=home?1.025:mix(1.166,2*Math.atan(Math.tan(.583)/weapon[current].zoom),ads)+run*.09+recoil*.008;
+focal=H/(2*Math.tan(fov/2));
+let vp=mat(perspective(fov,ratio),view(cam,camR,camU,camF));
+gl.viewport(0,0,canvas.width,canvas.height);
+gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.useProgram(sky.p);
+gl.uniformMatrix3fv(sky.rays,false,[...scale(camR,W/(2*focal)),...scale(camU,H/(2*focal)),...camF]);gl.uniform1f(sky.time,time);
+gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);
+gl.enable(gl.DEPTH_TEST);gl.useProgram(paint.p);
+gl.uniform3fv(paint.eye,cam);gl.uniform1i(paint.pass,0);gl.uniformMatrix4fv(paint.vp,false,vp);
+let source=add(add(cam,scale(camF,current?.84:1.34)),[.179*(1-ads),-.22,0]);
+gl.uniform4f(paint.muzzle,...source,home||dying?0:pow(flash/.061,2)*.91);
+gl.uniform4f(paint.explosion,...(blast?blast.p:O),home||!blast?0:pow(blast.life/.25,2)*4);
+draw(horizon);draw(world);
+for(let p of points){
+let col=home?gold:p.owner<0?0xffc043:p.owner?0xff4241:0x20c9ff;
+ring(p.x,.055,p.z,rad-.13,.079,col,2);
+for(let i=0;i<9;i++){
+let at=(i,y)=>[p.x+.207*i,y+.046*sin(i*.96-time*3.6),p.z+.126*sin(time*2.44-.81*i)];
+face(at(i,4.07),at(i+1,4.07),at(i+1,5.13),at(i,5.13),i===1?white:col,0,Z)
+}
+}
+if(!home){
+for(let b of actors)if(b!==a||dying)renderUnit(b);
+for(let f of effects){
+if(f.end){
+let t=1-f.life/f.max;
+tube(blend3(f.p,f.end,t),blend3(f.p,f.end,min(1,t+.46)),f.r*.35,f.col,4,f.r,2)
+}
+else {let s=f.r*sqrt(f.life/f.max);box(...f.p,s,s,s,f.col,0,2)}
+}
+drawDebris();
+for(let g of frags){box(...g.p,.206,.247,.213,navy,.057);box(...g.p,.22,.052,.229,gold,0,2)}
+}
+drawDestructibles();dynamic=mesh(dynamic);draw(dynamic);
+if(!home){
+for(let b of actors){
+if(b===a||b.dead&&!b.rag)continue;
+let x=b.dead?b.rag.pts[0][0]:b.x,z=b.dead?b.rag.pts[0][2]:b.z;
+if(b.dead)for(let j of [1,2,7,8,11,12,13,14]){
+let [tx,ty,tz]=b.rag.pts[j];if(ty>.39)continue;
+let e=j===1?.572:.29;
+for(let [u,vv] of [[0,0],[1,0],[1,1],[1,1],[0,1],[0,0]])vertex([tx+(u-.5)*2*e,.062,tz+(vv-.5)*1.72*e],Y,O,u,vv,6)
+}
+if(!b.dead){
+let dx=norm([-sun[0],0,-sun[2]]),side=scale(cross(dx,Y),.544);
+let extent=.62*(b.height+.09)*hypot(sun[0],sun[2])/sun[1];
+let start=add([x,.064,z],scale(dx,extent-.197)),forward=scale(dx,extent);
+let q=[sub(sub(start,side),forward),sub(add(start,side),forward),add(add(start,side),forward),add(sub(start,side),forward)];
+for(let i of [0,1,2,0,2,3])vertex(q[i],Y,O,+(i===1||i===2),+(i>1),9)
+}
+let y=.062;
+let A=[x-.6,y,z-.48],B=[x+.6,y,z-.48],E=[x+.6,y,z+.48],D=[x-.6,y,z+.48];
+for(let [q,u,v] of [[A,0,0],[B,1,0],[E,1,1],[E,1,1],[D,0,1],[A,0,0]])vertex(q,Y,O,u,v,6)
+}
+drawMist();
+shadows=mesh(shadows);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+gl.depthMask(false);draw(shadows);gl.depthMask(true);gl.disable(gl.BLEND)
+}
+if(home){
+focusBackground();
+let pose=()=>studioModel(liveKit,PI+.417+.023*sin(time*.48),O);
+shadowPortrait(pose,[0,1,0]);gl.viewport(0,0,canvas.width,canvas.height);
+gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform1i(paint.pass,2);
+let e=[0,1.232,3.14],proj=perspective(.454,ratio,.024,22);proj[8]=ratio>1.29?-.469:-.52;
+gl.uniform3fv(paint.eye,e);gl.uniformMatrix4fv(paint.vp,false,mat(proj,view(e,X,Y,[0,0,-1])));
+pose();restorePort()
+}else if(!dying&&!optical()){
+gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform1i(paint.pass,1);
+let wADS=home?0:ads,motion=home?.1:min(1,speed/5),shake=home?0:recoil;
+let t=home||!reload?0:clamp(1-reload/weapon[current].reload);
+let loading=ease(0,.203,t)*(1-ease(.829,1,t)),slap=sin(PI*ease(.59,.683,t));
+let low=home?0:sin(swap/.34*PI)*.43+sin(throwT/.52*PI)*.42;
+let cycle=home?0:clamp((clock-lastShot)/(current?.175:.099));
+let snap=sin(PI*pow(cycle,.63)),kick=shake*.58+snap*(current?.84:.51);
+let short=home?0:current,aimY=short?.103:weapon[0].parts[0]>=2?.205:.183;
+let px=mix(home?.254:.235,0,wADS)+(.014*sin(bob*.5)*motion+.004*sin(time*1.6)-sway*.03)*(1-wADS);
+let py=mix(home?-.275:-.269,-aimY,wADS)+(.007*sin(bob)*motion+.004*sin(time*1.9))*(1-wADS)-low-(home?0:run*.074)+kick*.008;
+let pz=mix(short?-.476:home?-.482:-.475,short?-.434:-.333,wADS)+kick*(short?.068:.055);
+px+=loading*(short?-.056:.018)+(home?0:gunTwist*.018);
+py+=loading*(short?.145:.101)+slap*.021-(home?0:lurch*.025);
+pz-=loading*(short?.127:.083);
+let back=scale(camF,-1);
+let root=add(add(add(cam,scale(camR,px)),scale(camU,py)),scale(back,pz));
+let old=basis;basis=frame(root,camR,camU,back);
+turn(O,(1-wADS)*(.068+.014*sin(time)*motion+(home?0:run*.25))+loading*(short?.255:.32)+(home?0:gunTwist*.023),()=>{
+let gunVP=mat(perspective(1.084,ratio,.019,12),view(cam,camR,camU,camF));
+gl.uniformMatrix4fv(paint.vp,false,gunVP);
+if(flash>0){
+let M=mat(gunVP,basis),z=short?-.37:-weapon[0].muzzle,y=short?.043:0;
+let coord=i=>M[4+i]*y+M[8+i]*z+M[12+i];
+muzzlePos=[W*.5*coord(0)/coord(3),-H*.5*coord(1)/coord(3)]
+}
+drawWeaponParts(short,home,basis,t,frame(cam,camR,camU,back))
+},kick*(short?.109:.061)*(1-.54*wADS)-low*.88+loading*.049+slap*.051,
+(home?-.074:-.045)*(1-wADS)+low*1.6-loading*(short?.95:1.095)+(home?0:gunTwist*.084)-slap*.063);
+basis=old
+}
+ui.clearRect(0,0,W,H);if(active)overlay()
+}
+
+// 命中、助攻、击杀与连杀
+function reward(reason,xp){
+pointsEarned+=xp;scoreNotices.unshift({reason,xp,life:1.94});if(scoreNotices.length>4)scoreNotices.length=4
+}
+function confirmKill(b,hs,boom){
+chain=chainT>0?chain+1:1;chainT=4;streak++;bestStreak=max(streak,bestStreak);
+let p=points.find(p=>range(b,p)<rad||range(player,p)<rad);
+let dist=round(range(player,b)),value=100+(hs?50:0)+(p?50:0)+(dist>=32?25:0)+min(4,chain-1)*25;
+let tags=[boom?'破片击杀':hs?'爆头击杀':'击杀敌人'];
+if(p)tags.push(p.owner===0?'据点防守':'据点进攻');
+if(dist>=32)tags.push('远射');
+pointsEarned+=value;
+let badge=chain===2?'双 杀':chain===3?'三 连 杀':chain>3?chain+' 连 杀':streak%5===0?'连续击杀 × '+streak:hs?'精 准 爆 头':boom?'爆 破 专 家':dist>=32?'长 距 离 击 杀':'';
+killTime=2.34;killCard={name:b.name,dist,hs,boom,badge,value,streak,chain,gun:current};
+killSound(hs,!!badge,chain)
+}
+const ink='#0b1d30',glass='rgba(6,23,39,.78)',paper='#f5fcff';
+function txt(s,x,y,size,c=paper,align='center',weight=700,italic=false){
+ui.font=(italic?'italic ':'')+weight+' '+size+'px Arial,"Microsoft YaHei",sans-serif';
+ui.shadowColor='#00111fee';ui.shadowBlur=3;ui.shadowOffsetY=1;
+ui.fillStyle=c;ui.textAlign=align;ui.textBaseline='middle';ui.fillText(s,x,y);
+ui.shadowBlur=ui.shadowOffsetY=0;ui.shadowColor='transparent'
+}
+function rect(x,y,w,h,c){ui.fillStyle=c;ui.fillRect(x,y,w,h)}
+function poly(p,c,b=null,l=1){
+ui.beginPath();for(let j=0;j<p.length;j+=2)ui.lineTo(p[j],p[j+1]);ui.closePath();ui.fillStyle=c;ui.fill();if(b){ui.lineWidth=l;ui.strokeStyle=b;ui.stroke()}
+}
+function line(x,y,x1,y1,c,w=1){ui.beginPath();ui.moveTo(x,y);ui.lineTo(x1,y1);ui.strokeStyle=c;ui.lineWidth=w;ui.stroke()}
+function circle(x,y,r,c,stroke=null,w=1,start=0,end=TAU){
+ui.beginPath();ui.arc(x,y,r,start,end);if(c){ui.fillStyle=c;ui.fill()}
+if(stroke){ui.strokeStyle=stroke;ui.lineWidth=w;ui.stroke()}
+}
+function group(x,y,size=1,rot=0){ui.save();ui.translate(x,y);ui.rotate(rot);ui.scale(size,size)}
+function endGroup(){ui.restore()}
+function diamond(x,y,r,t,c,fill=glass){
+poly([x,y-r,x+r,y,x,y+r,x-r,y],fill,c,2);
+txt(t,x,y+1,r*1.03,c)
+}
+function skull(x,y,s,c){
+group(x,y,s);
+poly([-10,-6,-6,-10,6,-10,10,-6,10,2,6,5,5,10,2,10,2,6,1,6,1,10,-1,10,-1,6,-2,6,-2,10,-5,10,-6,5,-10,2],c);
+poly([-8,-4,-1,-1,-3,2,-7,1],ink);poly([8,-4,1,-1,3,2,7,1],ink);poly([0,1,2,4,-2,4],ink);endGroup()
+}
+function gunIcon(x,y,s,pistol,c){
+group(x,y,s);
+if(!pistol){
+poly([-33,-5,-13,-5,-10,-8,-2,-8,0,-5,17,-5,17,-3,32,-3,32,0,17,0,17,2,4,2,6,9,-1,9,-3,2,-11,2,-14,8,-18,8,-17,1,-25,1,-32,5],c);
+rect(9,-8,3,4,c)
+}else poly([-18,-5,15,-5,15,0,0,0,-1,3,-7,3,-10,11,-17,11,-13,0,-18,0],c);
+endGroup()
+}
+function fragIcon(x,y,s,c){
+group(x,y,s,.43);circle(0,1,8,c);rect(-4,-9,8,5,c);line(-3,-10,7,-10,c,2.3);line(6,-10,11,-3,c,2.1);
+line(-7,0,7,0,ink,1.3);line(0,-6,0,8,ink,1.3);endGroup()
+}
+function markerMap(){
+let a=player;group(115*U,118*U,U);
+circle(0,0,86,'#091e31ad','#e0f6ffb5',1.7);circle(0,0,82,null,'#adc8dd72',1);
+ui.save();ui.beginPath();ui.arc(0,0,82,0,TAU);ui.clip();
+group(0,0,3.05,-a.yaw);ui.translate(-a.x,-a.z);
+for(let i=-55;i<=55;i+=5){line(i,-60,i,60,'#bcd9ef22',.28);line(-60,i,60,i,'#bcd9ef22',.28)}
+for(let o of walls)if(!o.b)rect(o.l,o.n,o.w,o.d,o.h<1.4?'#adbecc5e':'#b6ccdcb0');
+for(let p of points)circle(p.x,p.z,rad,p.owner<0?'#ffffff31':sideColor(p.owner)+'31',sideColor(p.owner),.37);
+let blips=[];
+for(let b of actors){
+if(b===a||b.dead)continue;
+if(b.team===1&&clock-b.shotAt>.69&&range(a,b)>7)continue;
+if(!b.team){
+group(b.x,b.z,1,b.yaw);poly([0,-1.68,1.21,1.2,0,.68,-1.21,1.2],blue,ink,.25);endGroup()
+}else blips.push(b)
+}
+for(let b of blips)circle(b.x,b.z,1.19,red,'#721e20',.25);
+endGroup();
+let cone=ui.createLinearGradient(0,0,0,-79);cone.addColorStop(0,'#c5eeff70');cone.addColorStop(1,'#b8eaff00');
+poly([-84,-83,0,0,84,-83],cone);ui.restore();
+for(let p of points){
+let dx=p.x-a.x,dz=p.z-a.z,ang=atan2(dx,-dz)-a.yaw,r=min(71,hypot(dx,dz)*3.05);
+if(r>12)diamond(sin(ang)*r,-cos(ang)*r,11,p.name,sideColor(p.owner),ink)
+}
+poly([0,-10,7.8,7,0,4,-7.8,7],paper,ink,1.3);
+txt('N',-sin(a.yaw)*94,-cos(a.yaw)*94,13);
+endGroup()
+}
+function topScore(){
+group(W/2,41*U,U);
+for(let i=0;i<2;i++){
+let s=i?1:-1,x=101*s,c=sideColor(i);
+poly([s*67,-20,s*235,-20,s*221,19,s*67,19],glass);
+rect(s*70,15,s*151,4,'#ffffff54');rect(s*70,15,s*151*clamp(scores[i]/200),4,c);
+txt(scores[i],x,-1,27,c,'center',900,true);txt(i?'敌方':'我方',173*s,-2,14,paper);
+}
+for(let i=0;i<3;i++){
+let p=points[i],x=(i-1)*43;
+diamond(x,0,19,p.name,sideColor(p.owner),ink);
+if(p.contest||p.progress)circle(x,0,22,null,p.contest?amber:sideColor(p.attacker),2.9,-PI/2,-PI/2+TAU*(p.contest?1:p.progress))
+}
+txt('目标  200',0,38,13.5);endGroup()
+}
+function statusHUD(){
+let a=player,w=weapon[current];
+group(36*U,H-35*U,U);
+let hc=a.hp<=30?red:blue;
+poly([0,-61,239,-61,222,4,0,4],glass);rect(0,-61,4,65,hc);
+rect(24,-45,7,22,paper);rect(16.5,-37.5,22,7,paper);
+txt(ceil(a.hp),49,-33,35,paper,'left',900,true);
+txt(pointsEarned?'得分  '+pointsEarned:'突击手',207,-32,15,pointsEarned?amber:paper,'right');
+if(chainT>0&&chain>1){
+poly([0,-93,136,-93,128,-66,0,-66],glass);txt('连杀   ×'+chain,63,-79,14,amber);rect(0,-68,128*chainT/4,2,amber)
+}
+for(let i=0;i<10;i++){rect(16+i*19.8,-10,17.8,5,'#cfdfed50');rect(16+i*19.8,-10,17.8*clamp((a.hp-i*10)/10),5,hc)}
+if(clock<7&&(chainT<=0||chain<2))txt('Tab  战绩    ·    P  暂停',0,-82,14,paper,'left');
+endGroup();
+group(W-36*U,H-35*U,U);
+poly([-266,-61,0,-61,0,4,-282,4],glass);rect(-4,-61,4,65,amber);
+gunIcon(-211,-38,1.14,current,paper);txt(w.name,-210,-11,13,paper);
+txt(mag[current],-78,-29,45,mag[current]<w.cap*.26?amber:paper,'right',900,true);
+txt('/  ∞',-64,-24,23,'#d5e8f6','left',700,true);
+rect(-145,-10,123,4,'#cfdfed50');rect(-145,-10,123*mag[current]/w.cap,4,amber);
+poly([-117,-101,0,-101,0,-67,-125,-67],glass);
+fragIcon(-94,-83,.9,grenade?'#b2b9c1':paper);txt(grenade?ceil(grenade)+'s':'1',-62,-82,17,grenade?'#b2b9c1':paper);
+rect(-39,-94,23,21,'#ffffff31');txt('G',-28,-83,14);
+endGroup();
+let near=points.find(p=>range(a,p)<rad);
+if(near){
+group(W/2,H*.802,U);
+let col=near.contest?amber:near.progress>0?sideColor(near.attacker):sideColor(near.owner);
+poly([-128,-19,128,-19,119,19,-119,19],glass);
+txt(near.name+'   /   '+(near.contest?'争夺中':near.owner===0?'我方控制':near.progress?'正在占领  '+round(near.progress*100)+'%':'敌方控制'),0,-1,17,col);
+rect(-118,16,236,4,'#ffffff38');rect(-118,16,236*(near.progress||Number(near.owner===0)),4,col);endGroup()
+}
+if(reload>0||mag[current]<=w.cap*.25){
+group(W/2,H*(killTime>1?.727:.611),U);if(reload)rect(-52,-14,104,29,'#0b1e32d4');
+let progress=1-reload/w.reload;
+txt(reload?(progress<.38?'卸下弹匣':progress<.71?'装入弹匣':progress<.895?'拉栓上膛':'就绪'):'[ R ]  换弹',0,0,15,amber);
+if(reload){rect(-43,13,86,3,glass);rect(-43,13,86*(1-reload/w.reload),3,amber)}
+endGroup()
+}
+if(a.inv>0)txt('部署保护',W/2,H*.87,16*U,blue)
+}
+function markers(){
+for(let p of points){
+let s=screen([p.x,5.79,p.z]),d=range(player,p);
+if(d<rad||!s||s[0]<10||s[0]>W-10||s[1]<108*U||s[1]>H-60*U)continue;
+group(s[0],s[1],U*clamp(1.22-d/100,.78,1.13));
+ui.globalAlpha=ads>.3?.53:.96;diamond(0,0,19,p.name,sideColor(p.owner));
+txt(round(d)+' m',0,33,14);
+if(p.progress)circle(0,0,22,null,sideColor(p.attacker),3,-PI*.5,-PI*.5+TAU*p.progress);
+endGroup()
+}
+for(let b of actors){
+if(b===player||b.dead||range(b,player)>43)continue;
+let s=screen([b.x,b.y+b.height+.5,b.z]);if(!s||s[2]<1||!clear(cam,eyeOf(b)))continue;
+group(s[0],s[1],U*clamp(1.33-s[2]/50,.65,1.05));
+let c=sideColor(b.team);
+poly([-6,-3,0,3,6,-3,6,1,0,7,-6,1],c,glass,1);
+if(!b.team)txt(b.name,0,-14,14,c);
+if(b.team&&b.hp<100){rect(-19,-11,38,4,ink);rect(-19,-11,b.hp*.38,4,red)}
+endGroup()
+}
+}
+
+function muzzleFlash(){
+let age=clock-lastShot;if(age<0||age>.28||weapon[current].suppressed)return;
+let x=muzzlePos[0]/U,y=muzzlePos[1]/U;
+if(age<.061){
+let q=clamp(1-age/.061),m=(current?.85:1)*(1-ads*.64),f=.55+.45*q;
+group(x,y,f*m,roundsFired*2.466);
+ui.globalCompositeOperation='lighter';ui.globalAlpha=clamp(q*1.6)*(.91-.26*ads);
+let g=ui.createRadialGradient(0,0,0,0,0,92);
+g.addColorStop(0,'#fffaac');g.addColorStop(.19,'#ffad3acc');g.addColorStop(.46,'#ff75094b');g.addColorStop(1,'#ff5b0000');
+rect(-92,-92,184,184,g);
+for(let i=0;i<7;i++){
+ui.rotate(TAU/7);let l=27+31*(.5+.5*sin(i*19+roundsFired*9));
+poly([-5,3,-5,-14,-10,-22,-3,-20,1,-l,6,-11,11,-14,8,-3],'#ff982bca');
+poly([-5,2,-1,-l*.45,5,-4],'#ffec97');
+}
+endGroup()
+}
+if(ads<.62){
+group(x,y,1);
+for(let j=0;j<3;j++){
+let x1=sin(j*9+roundsFired)*age*80,y1=-age*(90+j*146),r=6+age*107;
+let mist=ui.createRadialGradient(x1,y1,0,x1,y1,r);
+mist.addColorStop(0,'#ecf6ff');mist.addColorStop(1,'#d1d6df00');
+ui.globalAlpha=(1-age/.28)*.155;rect(x1-r,y1-r,2*r,2*r,mist)
+}
+endGroup()
+}
+}
+
+function optical(){return !current&&weapon[0].parts[0]>=2&&ads>.64&&!player.dead}
+function reticle(){
+let r=min(W*.455,H*.457);
+group(W/2,H/2,1);
+ui.beginPath();ui.rect(-W/2,-H/2,W,H);ui.arc(0,0,r,0,TAU);ui.fillStyle='#05080bf5';ui.fill('evenodd');
+let shade=ui.createRadialGradient(0,0,r*.54,0,0,r);shade.addColorStop(0,'#151b2200');shade.addColorStop(.84,'#0a11195c');shade.addColorStop(1,'#060d16e0');
+circle(0,0,r,shade,'#3d4748',2);
+let c='#10191ddd';
+for(let i=0;i<4;i++){
+line(7,0,r,0,c,1.2);line(.6*r,0,.988*r,0,c,4);
+for(let j=1;j<=5;j++){
+let x=r*j*.086;line(x,-(j%2?3:5),x,j%2?3:5,c,1.4)
+}
+ui.rotate(PI/2)
+}
+for(let i=1;i<=4;i++)line(-6-i*4,r*i*.086,6+i*4,r*i*.086,c,1);
+circle(0,0,1.8,'#ff4433');
+txt(weapon[0].zoom+'×',r*.61,r*.53,13*U,'#ffebb4');endGroup()
+}
+function hitConfirm(){
+if(hit<=0)return;
+let t=clamp(1-hit/markLife),s=pow(1-t,4);
+let c=lethal?'#ff3435':head?'#ffc853':'#ffffff',l=lethal?13:8,r=6+s*6;
+group(0,0,1,PI/4);ui.globalAlpha=clamp(hit*27);
+for(let i=0;i<4;i++){
+ui.rotate(PI/2);
+line(r,0,r+l,0,'#231712b8',lethal?5:3.8);
+line(r,0,r+l,0,c,lethal?3.7:2.45);
+if(lethal){line(r,0,r+4,0,'#fff9d3',1.8);if(head)line(r+l+3,0,r+l+7,0,amber,2)}
+}
+endGroup()
+}
+function confirmUI(k,age){
+if(age>1.47)return;
+let c=k.hs?'#ffcd5e':'#fff',multi=k.chain>1,flash=pow(clamp(1-age/.135),2);
+let tag=k.hs?'爆头':k.boom?'手雷':'击杀',extra=multi?'  ×'+k.chain:'';
+group(W/2,H*.638+flash*8*U,U*(1+.06*flash));
+ui.globalAlpha=clamp((1.47-age)*4);
+let w=multi?157:137;
+let g=ui.createLinearGradient(-w,0,w,0);
+g.addColorStop(0,'#07101b00');g.addColorStop(.18,'#07101bde');g.addColorStop(.82,'#07101bde');g.addColorStop(1,'#07101b00');
+rect(-w,-17,w*2,34,g);
+skull(-w+32,0,.79,k.hs?amber:'#ff5550');
+txt(tag,-w+49,0,14,c,'left');txt(k.name,-w+91,0,15,paper,'left');
+txt(k.badge||('+'+k.value+extra),w-35,0,14,amber,'right',900,true);
+if(k.badge)txt('+'+k.value,w-35,13,11,'#d8e7ef','right',700);
+endGroup()
+}
+function feedback(){
+let a=player,age=2.34-killTime;
+if(damagePulse>0||a.hp<32){
+let alpha=max(damagePulse*.68,(1-a.hp/32)*.55);
+let g=ui.createRadialGradient(W/2,H/2,H*.23,W/2,H/2,H*.93);
+g.addColorStop(0,'#e8000000');g.addColorStop(1,'rgba(207,20,2,'+alpha+')');rect(0,0,W,H,g);
+if(damagePulse>0){
+group(W/2,H/2,U,damager-a.yaw);ui.globalAlpha=damagePulse;
+poly([-55,-105,0,-131,55,-105,0,-116],'#ff3838');endGroup()
+}
+}
+if(!a.dead){
+group(W/2,H/2,U);
+if(!optical())muzzleFlash();
+if(ads<.9&&!reload){
+let r=5+weapon[current].spread*weapon[current].hip*215+speed*1.08+recoil*10;
+ui.globalAlpha=clamp(1-ads*1.3);
+for(let i=0;i<4;i++){ui.rotate(PI/2);line(r,0,r+8,0,'#142634ae',4);line(r,0,r+8,0,paper,2)}
+ui.globalAlpha=1
+}
+circle(0,0,ads>.65?2.7:1.8,ads>.65?'#ff4933':paper,ink,.85);
+hitConfirm();
+if(clock-hitAt<.44&&!lethal){
+let passed=clock-hitAt;ui.globalAlpha=clamp((.44-passed)*10);
+txt(hitDmg,35+passed*17,-28-passed*31,18+pow(clamp(1-passed*7),2)*6,head?amber:paper,'left',900,true);ui.globalAlpha=1
+}
+endGroup()
+}
+if(toastTime>0){group(W/2,110*U,U);ui.globalAlpha=clamp(toastTime*3);txt(toast,0,0,19,paper);endGroup()}
+if(scoreNotices.length){
+group(W/2+59*U,H*.5+31*U,U);
+for(let i=0;i<scoreNotices.length;i++){
+let n=scoreNotices[i],y=i*24+10*pow(clamp((n.life-1.8)/.14),2);ui.globalAlpha=clamp(n.life*2);
+let ribbon=ui.createLinearGradient(0,y,244,y);
+ribbon.addColorStop(0,'#0716268e');ribbon.addColorStop(1,'#07162600');
+rect(-5,y-11,258,23,ribbon);
+txt('+'+n.xp,0,y,i?16:22,amber,'left',900,true);txt(n.reason,69,y,14,paper,'left')
+}
+endGroup()
+}
+if(killTime>0&&killCard&&!a.dead)confirmUI(killCard,age)
+}
+function overlay(){
+markers();if(optical())reticle();feedback();topScore();markerMap();
+if(!player.dead)for(let grenade of frags){
+if(!grenade.warn||relativeAudio(grenade.p).d>9)continue;
+let a=atan2(grenade.p[0]-player.x,player.z-grenade.p[2])-player.yaw;
+group(W*.5+sin(a)*129*U,H*.5-cos(a)*129*U,U);
+circle(0,0,18,ink,red,2);circle(0,0,21,null,red,3,-PI/2,-PI/2+TAU*clamp(grenade.t/1.3));fragIcon(0,0,1,paper);endGroup()
+}
+group(W-26*U,40*U,U);
+for(let j=0;j<feed.length;j++){
+let {a,b,t,hs,boom,gun}=feed[j],y=j*31;ui.globalAlpha=clamp(t*2);
+rect(-250,y-14,250,27,a===player?'#183d5ad9':glass);
+txt(a.name,-171,y,15,sideColor(a.team),'right');
+if(boom)fragIcon(-129,y,.76,paper);else gunIcon(-129,y,.73,gun,paper);
+if(hs)skull(-80,y,.62,amber);
+txt(b.name,-16,y,15,sideColor(b.team),'right')
+}
+endGroup();
+if(!player.dead)statusHUD();
+else{
+let deathProgress=clamp(1-player.dead/3),fade=.18+pow(deathProgress,1.25)*.82;
+let vignette=ui.createRadialGradient(W*.5,H*.45,Math.min(W,H)*.13,W*.5,H*.45,Math.max(W,H)*.72);
+vignette.addColorStop(0,'rgba(2,8,15,'+(fade*.58)+')');vignette.addColorStop(.58,'rgba(2,6,12,'+(fade*.76)+')');vignette.addColorStop(1,'rgba(0,0,0,'+fade+')');
+rect(0,0,W,H,vignette);group(W/2,H*.49,U);ui.globalAlpha=1-deathProgress*.72;
+txt('阵  亡',0,-41,44,paper,'center',900,true);txt('击杀者   /   '+deadBy,0,15,19,red);
+txt(ceil(player.dead)+' 秒后重新部署',0,55,18);
+rect(-101,82,202,4,'#ffffff55');rect(-101,82,202*(1-player.dead/3),4,blue);endGroup();ui.globalAlpha=1
+}
+if(held.Tab)scoreboard()
+}
+function scoreboard(){
+rect(0,0,W,H,'#02132993');group(W/2,H/2,min(W/980,H/560));
+rect(-450,-219,900,438,'#0a1c2df2');txt('晴湾港   /   三点征服',-418,-175,22,paper,'left');txt('个人得分  '+pointsEarned+'     最佳连杀  '+bestStreak,418,-175,16,amber,'right');
+for(let team=0;team<2;team++){
+group(-422+438*team,-99);let c=sideColor(team);
+rect(0,-26,405,3,c);txt((team?'敌方':'我方')+'   '+scores[team],7,0,20,c,'left');
+let list=actors.filter(a=>a.team===team).sort((a,b)=>b.k-a.k||a.d-b.d);
+for(let j=0;j<3;j++)txt(['击杀','阵亡','占领'][j],230+65*j,0,15);
+for(let [i,a] of list.entries()){
+let y=i*42+44;
+rect(0,y-19,405,38,a===player?'#17618c':i%2?'#ffffff12':'#ffffff09');
+txt(a.name,14,y,17,a===player?amber:paper,'left');
+for(let j=0;j<3;j++)txt([a.k,a.d,a.caps][j],230+65*j,y,17)
+}
+endGroup()
+}
+endGroup()
+}
+
+// 输入与回合切换
+function releaseKeys(){held={};pressed=aiming=dragAim=latched=false}
+function unlock(){if(document.pointerLockElement===canvas)document.exitPointerLock()}
+function enter(){
+if(lab||mode==='play'||!$('help').hidden||!$('mixer').hidden)return;
+if(mode!=='paused')init();
+releaseKeys();audioOn();click();
+mode='play';syncMix();$('menu').hidden=true;canvas.style.cursor='crosshair';
+function freeAim(){if(mode==='play')announce('按住右键拖动视角，或用方向键转向',4)}
+try{let result=canvas.requestPointerLock();if(result&&result.catch)result.catch(freeAim)}catch(e){freeAim()}
+}
+function show(title,button,description,meta=''){
+releaseKeys();unlock();stopVoices();
+$('title').innerHTML=title+'<i></i><i></i>';$('action').textContent=button;$('desc').textContent=description;
+$('stats').hidden=!meta;$('stats').innerHTML=meta;$('menu').hidden=false;canvas.style.cursor='default'
+}
+function pause(){
+if(mode!=='play')return;
+mode='paused';show('战斗暂停','继续战斗','我方  '+scores[0]+'    /    敌方  '+scores[1]+'　·　按 P 或点击按钮继续。')
+}
+function finish(){
+mode='over';let win=scores[0]>scores[1];
+show(win?'行动胜利':'行动失利','再来一局','我方  '+scores[0]+'    /    敌方  '+scores[1]+'　·　个人得分  '+pointsEarned,
+'<span>击杀　'+player.k+'</span><span>阵亡　'+player.d+'</span><span>占领　'+player.caps+'</span><span>最佳连杀　'+bestStreak+'</span>');
+for(let i=0;i<4;i++){let f=(win?[392,494,587,784]:[440,392,330,262])[i];sound(f,f,.62,.14,'triangle',i*.16)}
+}
+function soundIcon(){
+$('mixnote').textContent=mute?'当前已静音，按 M 恢复声音。':'可单独调节枪声、环境和命中提示。按 M 快速静音。';
+$('sound').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9H8L13 4V20L8 15H4Z"/>'+(mute?'<path d="M17 9L22 15M22 9L17 15"/>':'<path d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/>')+'</svg>'
+}
+soundIcon();$('sound').onclick=changeMute;
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}};
+$('play').onclick=enter;
+$('guide').onclick=()=>{$('help').hidden=false;$('return').focus()};
+$('return').onclick=()=>{$('help').hidden=true;$('guide').focus()};
+$('help').onclick=e=>{if(e.target===$('help'))$('return').click()};
+window.addEventListener('blur',pause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&mode==='play')pause()});
+window.addEventListener('keydown',e=>{
+let k=e.code;
+if(lab){if(k==='Escape')closeArmory(false);return}
+if(k==='KeyM'&&!e.repeat){changeMute();return}
+if(!$('mixer').hidden){if(k==='Escape')$('mixclose').click();return}
+if(!$("help").hidden){if(k==='Escape')$('return').click();return}
+if(mode!=='play'){
+if(!e.repeat&&((k==='KeyP'&&mode==='paused')||(k==='Enter'&&document.activeElement===document.body)))enter();
+return
+}
+if(['Tab','Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k))e.preventDefault();
+held[k]=true;if(e.repeat)return;
+if(k==='Escape'||k==='KeyP'){e.preventDefault();pause();return}
+if(player.dead)return;
+if(k==='KeyR')refill();
+if(k==='KeyG')toss();
+if(k==='Digit1'||k==='Digit2')change(Number(k==='Digit2'));
+if(k==='Space'&&player.dy===0){player.dy=7.25;player.slide=0}
+if(k==='KeyC'&&run>.55&&speed>5&&player.dy===0){player.slide=.51;player.vx*=1.33;player.vz*=1.33;sound(870,120,.51,.135,'noise')}
+});
+window.addEventListener('keyup',e=>{held[e.code]=false;if(e.code==='KeyF')latched=false});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+window.addEventListener('mousedown',e=>{
+if(mode!=='play'||player.dead)return;
+if(e.button===0){pressed=true;control(0)}
+if(e.button===2){aiming=true;dragAim=true}
+});
+window.addEventListener('mouseup',e=>{if(e.button===0)pressed=latched=false;if(e.button===2)aiming=dragAim=false});
+window.addEventListener('mousemove',e=>{
+if(mode!=='play'||player.dead||document.pointerLockElement!==canvas&&!dragAim)return;
+let sens=.00214*mix(1,1/weapon[current].zoom,ads);
+if(abs(e.movementX)>650||abs(e.movementY)>650)return;
+player.yaw+=e.movementX*sens;player.pitch=clamp(player.pitch-e.movementY*sens,-1.42,1.42);
+sway=clamp(sway+e.movementX*.002,-.5,.5)
+});
+window.addEventListener('wheel',e=>{if(mode==='play'&&!swap)change(1-current)});
+
+let inspectPerson=false;
+$('personView').onclick=()=>{
+inspectPerson=!inspectPerson;
+$('personView').textContent=inspectPerson?'查看枪械细节':'查看持枪人物';
+angle=inspectPerson?PI+.472:1.38;elev=inspectPerson?0:-.15;viewScale=1;labRows()
+};
+const labUI=$('armory'),allStats=[['单发伤害','伤害',w=>w.pellets*w.damage,145,''],['有效射程','射程',w=>w.range,80,' m'],['射速','射速',w=>w.rpm,1000,' rpm'],['弹匣容量','容量',w=>w.cap,110,' 发'],['后坐控制','控枪',w=>100/(.82+w.kick*.56),100,''],['腰射精度','精度',w=>100/(.72+w.spread*w.hip*53),100,''],['开镜速度','开镜',w=>w.aim*65,110,''],['机动性','机动',w=>w.move*72,100,''],['换弹时间','换弹',w=>w.reload,4,' s']];
+function labStats(w){
+let base=tune(w.i,[0,0,0,0,0,0,0]);
+$('stats3').innerHTML=allStats.map(([label,_,get,total,suffix],i)=>{
+let a=get(w),b=get(base),p=clamp(a/total)*100,q=clamp(b/total)*100,better=i===8?a<b:a>b,c=abs(a-b)<.001?'#acc3d0':better?'#67dbb5':'#ff926a';
+let value=i===0&&w.pellets>1?w.damage+'×'+w.pellets:i===8?a.toFixed(2):round(a);
+return '<div class="stLine"><section>'+label+'<strong style="color:'+c+'">'+value+suffix+'</strong></section><aside><i style="width:'+min(p,q)+'%"></i><em style="background:'+c+';left:'+min(p,q)+'%;width:'+abs(p-q)+'%"></em></aside></div>'
+}).join('')
+}
+function weaponSilhouette(i){
+let L=[134,114,146,131,148,154][i],y=i===5?2:5;
+return '<svg viewBox="0 0 160 43" fill="currentColor"><path d="M3 12H69V10H'+(L-22)+'V14H'+L+'V18H'+(L-22)+'V23H71L64 26H52L47 38H37L41 23H27L4 32Z"/><path d="M52 12V'+y+'H'+(i===5?96:70)+'V13Z"/><rect x="67" y="22" width="'+[14,10,17,15,28,19][i]+'" height="'+[16,20,12,14,16,8][i]+'" transform="skewX(9)"/></svg>'
+}
+function labRows(){
+let w=previewKit.w,parts=builds[draft];
+$('platforms').innerHTML=platforms.map((p,i)=>'<button data-index="'+i+'" class="'+(draft===i?'selected':'')+'"><span><b>'+p.id+'</b>'+p.type+'</span>'+weaponSilhouette(i)+'</button>').join('');
+$('kitName').textContent=w.id;
+$('designation').textContent=w.type+'   /   '+w.mode;
+$('countkit').textContent=parts.filter(Boolean).length+' / 5';
+$('kitSlots').innerHTML=slots.map((a,j)=>'<button data-index="'+j+'" class="'+(slot===j?'selected ':'')+(parts[j]?'fitted':'')+'"><small>'+a[0]+'</small><b>'+a[parts[j]+1][0]+'</b></button>').join('');
+$('kitOptions').innerHTML=slots[slot].slice(1).map(([n,t],j)=>'<button data-index="'+j+'" class="'+(parts[slot]===j?'selected':'')+'"><b>'+n+'</b><small>'+t+'</small></button>').join('');
+$('labMsg').textContent=parts.filter(Boolean).length===5?'已装满 5 个配件，可替换或卸下。':'选中部位后更换配件，每把枪最多安装 5 件。';
+labStats(w)
+}
+function buildPreview(){
+releaseKit(previewKit);previewKit=makePlatform(tune(draft,builds[draft]));labRows()
+}
+function showArmory(){
+if(mode==='play')return;
+inspectPerson=false;$('personView').textContent='查看持枪人物';
+drag=null;lab=true;draft=chosen;builds=kits.map(v=>v.slice());slot=0;viewScale=1;angle=1.4;elev=-.15;
+$('menu').hidden=true;labUI.hidden=false;buildPreview();click()
+}
+function closeArmory(apply){
+if(apply){
+let changed=chosen!==draft||kits[chosen].join()!==builds[draft].join();
+chosen=draft;kits=builds.map(a=>a.slice());
+try{localStorage.setItem('tide.armory.1',JSON.stringify({index:chosen,sets:kits}))}catch{}
+equipKit();
+if(mode==='paused'&&changed){
+current=0;mag[0]=0;swap=0;reload=0;ads=0;throwT=0;flash=0;lastShot=-10;
+if(!player.dead)reload=weapon[0].reload
+}
+$('chosenName').textContent=weapon[0].id
+}
+releaseKit(previewKit);previewKit=null;lab=false;drag=null;labUI.hidden=true;$('menu').hidden=false;click()
+}
+function setOption(i){
+let a=builds[draft];
+if(i&&a.filter(Boolean).length>=5&&!a[slot]){
+$('labMsg').textContent='配件已满，请先将一个部位切回首项。';sound(200,144,.12,.08);return
+}
+a[slot]=i;buildPreview();sample('catch',.32,.1,1.12)
+}
+for(let [id,fn] of [['platforms',n=>{draft=n;angle=inspectPerson?PI+.472:1.4;elev=inspectPerson?0:-.15;viewScale=1;buildPreview();click()}],['kitSlots',n=>{slot=n;labRows();click()}],['kitOptions',setOption]]){
+$(id).onclick=e=>{let b=e.target.closest('button');if(b)fn(+b.dataset.index)}
+}
+$('kitOptions').onmouseover=e=>{
+let b=e.target.closest('button');if(!b||!lab)return;let parts=builds[draft].slice();parts[slot]=+b.dataset.index;
+if(parts.filter(Boolean).length<=5)labStats(tune(draft,parts))
+};
+$('kitOptions').onmouseleave=()=>{if(lab)labStats(previewKit.w)};
+$('resetKit').onclick=()=>{builds[draft]=preset(draft);angle=1.4;elev=-.15;viewScale=1;buildPreview()};
+$('kitApply').onclick=()=>closeArmory(true);$('kitCancel').onclick=()=>closeArmory(false);
+$('armOpen').onclick=()=>{audioOn();showArmory()};$('chosenName').textContent=weapon[0].id;
+let rotateArea=$('viewWeapon');
+rotateArea.onpointerdown=e=>{drag=[e.clientX,e.clientY,angle,elev];rotateArea.setPointerCapture(e.pointerId)};
+rotateArea.onpointermove=e=>{if(!drag)return;angle=drag[2]+(e.clientX-drag[0])*.011;elev=clamp(drag[3]+(e.clientY-drag[1])*.009,-1.27,1.27)};
+rotateArea.onpointerup=rotateArea.onpointercancel=()=>drag=null;
+rotateArea.onwheel=e=>{viewScale=clamp(viewScale-e.deltaY*.00087,.7,inspectPerson?2.46:2.12);e.preventDefault()};
+rotateArea.ondblclick=()=>{viewScale=1;angle=inspectPerson?PI+.472:1.4;elev=inspectPerson?0:-.15};
+function displayKit(){
+let k=previewKit,w=k.w,r=rotateArea.getBoundingClientRect(),cw=canvas.width,ch=canvas.height;
+gl.viewport(0,0,cw,ch);gl.clearColor(.051,.086,.115,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+let ww=r.width,hh=r.height,asp=ww/hh;
+let span=max((w.muzzle+w.stock)*1.14,.79*asp)/viewScale;
+let fov=.33,d=span/(asp*2*Math.tan(fov*.5)),eye=[0,0,d];
+let up=Y,side=X,look=[0,0,-1];
+if(inspectPerson){
+let center=[0,.905+clamp(viewScale-1)*.412,0];
+d=2.06/(2*Math.tan(fov*.5)*viewScale);
+eye=add(center,[0,-d*sin(elev),d*cos(elev)]);look=norm(sub(center,eye));up=cross(side,look)
+}
+function portrait(){
+if(inspectPerson)studioModel(k,angle,O);
+else turn(O,0,()=>turn(O,angle,()=>turn([0,.021,(w.muzzle-w.stock)/2],0,()=>{
+draw(k.body,basis);draw(k.bolt,basis);turn([0,-.049,-.26],0,()=>draw(k.mag,basis),.113)
+})),elev)
+}
+shadowPortrait(portrait,inspectPerson?[0,.95,0]:O);
+gl.viewport(round(cw*r.left/W),round(ch*(H-r.bottom)/H),round(cw*ww/W),round(ch*hh/H));gl.enable(gl.DEPTH_TEST);
+gl.useProgram(paint.p);gl.uniform1i(paint.pass,2);gl.uniform3fv(paint.eye,eye);gl.uniform4f(paint.muzzle,0,0,0,0);gl.uniform4f(paint.explosion,0,0,0,0);
+gl.uniformMatrix4fv(paint.vp,false,mat(perspective(fov,asp,.01,70),view(eye,side,up,look)));
+portrait();restorePort();
+ui.clearRect(0,0,W,H)
+}
+
+let prev=performance.now();
+function loop(t){
+let dt=clamp((t-prev)/1000,0,.1);prev=t;
+if(mode!=='paused'&&!document.hidden){
+time+=dt;
+while(dt>1e-7&&mode==='play'){
+let step=min(1/75,dt);tick(step);dt-=step
+}
+}
+render();requestAnimationFrame(loop)
+}
+requestAnimationFrame(loop);
+</script>
+<style id="client-ui-style">
+#clientPanel{position:fixed;inset:0;z-index:30;background:linear-gradient(90deg,rgba(5,12,18,.98),rgba(7,18,26,.93) 47%,rgba(4,10,15,.97));color:#dfe9e7;overflow:auto;font-family:inherit}
+#clientPanel:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.24;background:linear-gradient(transparent 49%,rgba(164,190,187,.06) 50%,transparent 51%),linear-gradient(90deg,transparent 49%,rgba(164,190,187,.04) 50%,transparent 51%);background-size:100% 8px,8px 100%;mix-blend-mode:screen}
+.client-shell{position:relative;max-width:1240px;min-height:100%;margin:0 auto;padding:38px 48px 44px;box-sizing:border-box}
+.client-top{display:flex;align-items:flex-end;gap:24px;border-bottom:1px solid rgba(169,194,190,.22);padding-bottom:18px}
+.client-kicker{font-size:11px;letter-spacing:.22em;color:#93aaa9;text-transform:uppercase}.client-title{margin:4px 0 0;font-size:30px;letter-spacing:.08em;font-weight:800}.client-sub{margin:0 0 3px;color:#8b9a9a;font-size:13px}.client-spacer{flex:1}
+.client-top button,.client-panel button{font:inherit;color:inherit;border:1px solid rgba(165,188,184,.34);background:rgba(20,35,42,.74);padding:10px 16px;letter-spacing:.08em;text-transform:uppercase}
+.client-top button:hover,.client-panel button:hover{background:#25434b;border-color:#d3a24a;color:#fff}
+.client-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:22px}.client-panel{border:1px solid rgba(159,184,180,.22);background:rgba(12,26,33,.78);box-shadow:0 18px 44px rgba(0,0,0,.22);padding:18px}.client-panel h3{margin:0 0 12px;font-size:13px;letter-spacing:.14em;color:#bfcac7;text-transform:uppercase}.client-panel p{margin:0;color:#88999a;font-size:13px;line-height:1.6}
+.client-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.client-card{position:relative;min-height:94px;text-align:left;background:linear-gradient(145deg,rgba(28,46,53,.9),rgba(10,24,30,.92));border:1px solid rgba(154,183,177,.2);padding:14px;overflow:hidden}.client-card:after{content:"";position:absolute;right:-18px;bottom:-28px;width:80px;height:80px;border:1px solid rgba(211,162,74,.18);transform:rotate(25deg)}.client-card strong{display:block;font-size:16px;letter-spacing:.06em}.client-card small{display:block;margin-top:7px;color:#8da09d;line-height:1.4}.client-card .status{position:absolute;right:10px;top:10px;color:#d2a24b;font-size:10px;letter-spacing:.12em}.client-card.selected{border-color:#d4a34c;box-shadow:inset 3px 0 #d4a34c,0 0 0 1px rgba(212,163,76,.16)}.client-card.locked{opacity:.5;filter:saturate(.55)}
+.client-loadout{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px}.client-loadout .weapon-readout{border-left:3px solid #d4a34c;padding-left:13px}.client-loadout b{display:block;font-size:20px;letter-spacing:.06em}.client-loadout span{color:#94a6a5;font-size:12px}.client-loadout button{white-space:nowrap}
+.client-brief{display:flex;gap:16px;align-items:stretch}.client-brief .brief-map{flex:1;min-height:150px;background:linear-gradient(135deg,rgba(37,62,66,.75),rgba(12,27,32,.88));border:1px solid rgba(165,190,184,.2);position:relative;overflow:hidden}.brief-map:before{content:"";position:absolute;inset:18px;background:linear-gradient(90deg,transparent 49%,rgba(211,162,74,.34) 50%,transparent 51%),linear-gradient(0deg,transparent 49%,rgba(211,162,74,.3) 50%,transparent 51%);background-size:34px 34px;transform:rotate(-8deg)}.brief-map:after{content:"PORT / SECTOR 03";position:absolute;left:14px;bottom:11px;color:#cf9f4d;font:11px ui-monospace,monospace;letter-spacing:.14em}.brief-copy{width:45%;font-size:13px;color:#9cacab;line-height:1.65}.brief-copy b{display:block;color:#dfe9e7;font-size:15px;margin-bottom:6px}.client-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}.client-actions .primary{background:#bd8734;border-color:#e2bb70;color:#10191d;font-weight:800}.client-actions .primary:hover{background:#d4a34c;color:#091116}
+#clientBoard{margin-top:2px;padding:0 1.15em;font-size:calc(var(--u)*1.24);background:linear-gradient(115deg,#15283bdd,#20384ec7);border:1px solid #e8faff80;color:#faf9f4;border-radius:3px}
+#clientBoard:hover{background:#385773}
+.client-actions button{font:inherit;color:#dfe9e7;border:1px solid rgba(165,188,184,.34);background:rgba(20,35,42,.74);padding:10px 16px;letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:860px){.client-shell{padding:24px 20px}.client-grid{grid-template-columns:1fr}.client-brief{display:block}.brief-copy{width:auto;margin-top:14px}.client-title{font-size:24px}}
+</style>
+<section id="clientPanel" hidden aria-label="任务部署">
+  <div class="client-shell">
+    <header class="client-top">
+      <div><div class="client-kicker">TACTICAL DEPLOYMENT // FEEDBACK BUILD 02</div><h2 class="client-title">任务部署</h2><p class="client-sub">潮汐前线 · 现实战术样片</p></div>
+      <div class="client-spacer"></div><button id="clientBack" type="button">返回主菜单</button>
+    </header>
+    <div class="client-grid">
+      <section class="client-panel"><h3>作战模式</h3><div id="clientModes" class="client-cards"></div></section>
+      <section class="client-panel"><h3>地图选择</h3><div id="clientMaps" class="client-cards"></div></section>
+      <section class="client-panel client-loadout"><div class="weapon-readout"><span>当前战斗配置</span><b id="clientWeaponName">—</b><span id="clientWeaponMeta">主武器 / 现实比例样片</span></div><button id="clientArmory" type="button">打开枪匠</button></section>
+      <section class="client-panel"><h3>战术简报</h3><div class="client-brief"><div class="brief-map"></div><div class="brief-copy"><b id="clientBriefTitle">港区工业区</b><span id="clientBriefText">在仓库、集装箱通道和装卸平台之间推进。当前样片用于验证近中距离交火、破坏掩体和高低路线。</span></div></div></section>
+    </div>
+    <div class="client-actions"><button id="clientSound" type="button">声音设置</button><button id="clientDeploy" class="primary" type="button">确认部署</button></div>
+  </div>
+</section>
+<script>
+(()=>{
+  const panel=document.getElementById('clientPanel');
+  const state={mode:localStorage.getItem('tide.mode')||'domination',map:localStorage.getItem('tide.map')||'port'};
+  const modes=[
+    {id:'tdm',name:'团队死亡竞赛',sub:'击杀分数决定胜负',status:'流程预览'},
+    {id:'domination',name:'三点征服',sub:'占领 A、B、C 并持续得分',status:'当前原型'},
+    {id:'hotzone',name:'热点争夺',sub:'热点区域定时轮换',status:'流程预览'},
+    {id:'training',name:'训练场',sub:'测试枪械、破坏和动作',status:'流程预览'}
+  ];
+  const maps=[
+    {id:'port',name:'港区工业区',sub:'仓库 / 集装箱 / 装卸平台',status:'可试玩'},
+    {id:'warehouse',name:'仓库群',sub:'室内近距离路线',status:'后续地图',locked:true},
+    {id:'urban',name:'城市街区',sub:'街道 / 楼梯 / 屋顶',status:'后续地图',locked:true},
+    {id:'desert',name:'沙漠设施',sub:'远距离视线和掩体',status:'后续地图',locked:true}
+  ];
+  const renderCards=(root,items,key)=>{root.innerHTML=items.map(x=>`<button type="button" class="client-card ${state[key]===x.id?'selected ':''}${x.locked?'locked':''}" data-client-${key}="${x.id}" ${x.locked?'disabled':''}><span class="status">${x.status}</span><strong>${x.name}</strong><small>${x.sub}</small></button>`).join('')};
+  function render(){
+    renderCards(document.getElementById('clientModes'),modes,'mode');
+    renderCards(document.getElementById('clientMaps'),maps,'map');
+    const m=modes.find(x=>x.id===state.mode)||modes[1],mp=maps.find(x=>x.id===state.map)||maps[0];
+    document.getElementById('clientBriefTitle').textContent=mp.name;
+    document.getElementById('clientBriefText').textContent=state.mode==='tdm'?'以击杀分数为核心，验证枪声、破坏、移动和击杀反馈。':state.mode==='training'?'自由测试枪械、动作、投掷物和可破坏场景。':state.mode==='hotzone'?'围绕轮换目标区域移动，验证路线、语音和战术转点。':'在仓库、集装箱通道和装卸平台之间推进，验证占点、破坏掩体和高低路线。';
+    document.getElementById('clientWeaponName').textContent=document.getElementById('chosenName').textContent||'LR-90';
+    document.getElementById('clientWeaponMeta').textContent=`${m.name} / ${mp.name} / 本地样片`;
+  }
+  function open(){
+    if(typeof unlock==='function')unlock();
+    if(typeof releaseKeys==='function')releaseKeys();
+    panel.hidden=false;render();document.body.classList.add('client-open');
+  }
+  function close(){panel.hidden=true;document.body.classList.remove('client-open')}
+  function deploy(){
+    localStorage.setItem('tide.mode',state.mode);localStorage.setItem('tide.map',state.map);
+    close();
+    if(typeof enter==='function')enter();
+    if(typeof announce==='function')announce(`${modes.find(x=>x.id===state.mode)?.name||'任务'} · ${maps.find(x=>x.id===state.map)?.name||'港区工业区'} · ${state.mode==='domination'?'开始部署':'当前样片仍使用三点征服规则'}`,2.4);
+  }
+  document.getElementById('clientModes').onclick=e=>{const b=e.target.closest('[data-client-mode]');if(!b)return;state.mode=b.dataset.clientMode;render()};
+  document.getElementById('clientMaps').onclick=e=>{const b=e.target.closest('[data-client-map]');if(!b)return;state.map=b.dataset.clientMap;render()};
+  document.getElementById('clientBack').onclick=close;
+  document.getElementById('clientDeploy').onclick=deploy;
+  document.getElementById('clientSound').onclick=()=>document.getElementById('mixopen').click();
+  document.getElementById('clientArmory').onclick=()=>{close();document.getElementById('armOpen').click()};
+  const legacyPlay=document.getElementById('play').onclick;
+  document.getElementById('play').onclick=()=>{if(mode==='menu'||mode==='over')open();else legacyPlay?.()};
+  const board=document.createElement('button');board.id='clientBoard';board.type='button';board.innerHTML='<span>任务部署</span>';board.onclick=open;document.querySelector('.actions').appendChild(board);
+  render();
+  if(location.hash==='#deploy')open();
+})();
+</script>
+</body>
+</html>
+
+
+
